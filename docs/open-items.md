@@ -13,6 +13,23 @@ ships. Last reviewed 2026-12-18.
   the Vercel schedule has run reliably for a week. The same move is planned
   for AI-Watch.
 
+## Security
+- **Zod 3 to Zod 4.** Zod 3 has a high-severity memory exhaustion issue when
+  validating oversized collections, fixed only in Zod 4.6.6. The API
+  validates with Zod 3 (the catalog in `pnpm-workspace.yaml`, the
+  Orval-generated schemas and drizzle-zod). Moving means regenerating the
+  schemas and checking every route. Express limits JSON bodies to 100 KB by
+  default, which bounds the exposure.
+- **uuid inside Resend.** Resend's webhook library (svix) uses uuid 10, which
+  has a moderate buffer issue when a buffer is passed to v3, v5 or v6. The
+  API does not call these. Clears when Resend updates svix.
+- **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
+  regenerating the client and schemas. The next `codegen` run will change
+  them, and should be its own pull request.
+- **Mobile app dependencies.** The Expo app has many vulnerable dependencies
+  (tar, node-forge, undici, ws and others). It is not published or built, so
+  none reach users. Update them before the app is published.
+
 ## Release standard
 - **Version endpoint.** `docs/release-standard.md` asks each app to report the
   version and commit it is running (for example `/api/version`) and to include
