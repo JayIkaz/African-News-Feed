@@ -26,9 +26,6 @@ ships. Last reviewed 2026-12-18.
 - **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
   regenerating the client and schemas. The next `codegen` run will change
   them, and should be its own pull request.
-- **Mobile app dependencies.** The Expo app has many vulnerable dependencies
-  (tar, node-forge, undici, ws and others). It is not published or built, so
-  none reach users. Update them before the app is published.
 
 ## Release standard
 - **Version endpoint.** `docs/release-standard.md` asks each app to report the
@@ -37,7 +34,7 @@ ships. Last reviewed 2026-12-18.
 
 ## Tidy-up
 - **Replit leftovers.** `.replit`, `.replitignore`, `.agents/` and
-  `attached_assets/`, and the mobile app's `REPLIT_*` scripts.
+  `attached_assets/`.
 - **`db push` in the README.** Running it locally tells people to push the
   schema. Migrations in `lib/db/drizzle/` include hand-written RLS policies
   (`0001_rls_policies.sql`), which a push against a real database can remove.

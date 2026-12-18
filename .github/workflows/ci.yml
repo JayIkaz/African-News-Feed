@@ -56,8 +56,7 @@ jobs:
       # Fails when a change adds inline styles. See artifacts/african-news/docs/styling.md.
       - name: Inline style budget
         run: pnpm run check:inline-styles
-      # Only what goes live: the API and the website. The mobile app is not
-      # published and is not built here.
+      # What goes live: the API and the website.
       - name: Build the API
         run: pnpm --filter @workspace/api-server run build
       - name: Build the website
