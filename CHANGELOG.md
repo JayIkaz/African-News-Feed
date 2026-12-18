@@ -7,6 +7,22 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
+### Security
+- The API's request handling (Express, path-to-regexp, body-parser, qs and
+  proxy-addr) updated to fixed versions. This closes denial-of-service issues
+  in route matching and request parsing. The proxy-addr IP spoofing issue
+  needs a subnet-based proxy trust setting, which the API does not use.
+- Drizzle ORM updated from 0.45.1 to 0.45.2, which fixes SQL injection
+  through improperly escaped identifiers. The API builds no identifiers from
+  user input, so it could not be reached here.
+- lodash, used by the website's charts, updated from 4.17.23 to 4.18.1.
+- The API code generator (Orval) and the website's build tools updated to
+  fixed versions. These never run on the live site.
+- Not updated: Zod (the fix is only in Zod 4) and uuid (inside the Resend
+  email library). Recorded in `docs/open-items.md`.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added
@@ -18,5 +34,6 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/JayIkaz/African-News-Feed/releases/tag/v1.0.0
