@@ -93,7 +93,7 @@ Inbound mail forwarding has its own variables, described in [`artifacts/api-serv
 
 ## Checks
 
-CI (`.github/workflows/ci.yml`) runs these four on every pull request:
+CI (`.github/workflows/ci.yml`) runs these four on every pull request, together with a version and changelog check and builds of the API and the website:
 
 ```sh
 pnpm run typecheck
@@ -106,6 +106,8 @@ The last one holds the number of inline `style={{ ... }}` uses to a budget. [`st
 
 ## More documentation
 
+- [`docs/release-standard.md`](docs/release-standard.md): version numbers, the changelog, checks and releases. What each version changed is in [`CHANGELOG.md`](CHANGELOG.md).
+- [`docs/open-items.md`](docs/open-items.md): known gaps and deferred work.
 - [`artifacts/african-news/docs/styling.md`](artifacts/african-news/docs/styling.md): how to style the website.
 - [`artifacts/african-news/docs/news-feed-design-spec.md`](artifacts/african-news/docs/news-feed-design-spec.md) and [`spec-deltas.md`](artifacts/african-news/docs/spec-deltas.md): the visual design spec and where the build departs from it.
 - [`artifacts/african-news/docs/brand/README.md`](artifacts/african-news/docs/brand/README.md): the logo and brand assets.
