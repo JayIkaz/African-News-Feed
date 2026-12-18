@@ -22,7 +22,6 @@ This is a pnpm workspace.
 | --- | --- |
 | `artifacts/african-news` | The website. React 19, Vite, Tailwind CSS 4, wouter and TanStack Query. |
 | `artifacts/api-server` | The Express 5 API and the ingestion job. |
-| `artifacts/africa-news-mobile` | An Expo app. Its scripts read `REPLIT_*` variables, so they assume a Replit environment. |
 | `lib/db` | Drizzle schema and database connection. |
 | `lib/api-spec` | The OpenAPI spec, and the Orval config that generates `lib/api-zod` and `lib/api-client-react`. |
 | `scripts` | The publisher seed script, the repository checks and their tests. |

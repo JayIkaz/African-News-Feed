@@ -74,7 +74,8 @@ After a merge, the same checks run on `master`. Only if they pass are the tag an
 3. Add a test that would have caught it.
 
 ## 10. The API
-The API serves this repository's website. The mobile app in
-`artifacts/africa-news-mobile` is not published, so no outside code depends on
-the API yet. When the app is published, a breaking change to an API route the
-app calls becomes a major release.
+The API serves this repository's website only, so no outside code depends on
+it. If a mobile app or other outside client starts calling it, a breaking
+change to a route that client calls becomes a major release. The unpublished
+Expo app that was in `artifacts/africa-news-mobile` was removed on 2026-12-18
+and is kept on the `archive/mobile-app` branch.

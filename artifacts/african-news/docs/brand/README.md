@@ -26,7 +26,6 @@ Orange on the site's ink (#1A1916) is 4.67:1.
 | `public/icon-192.png`, `icon-512.png` | Web manifest | Mark on paper at 70% height |
 | `public/icon-maskable-512.png` | Web manifest, Android | Mark at 52% height, inside the safe circle |
 | `public/opengraph.jpg` | Link previews, 1280 x 720 | Stacked lockup centred on paper |
-| `../africa-news-mobile/assets/images/icon.png` | Mobile app icon and splash, 1024px | Mark on paper at 62% height |
 
 ## Typeface
 
