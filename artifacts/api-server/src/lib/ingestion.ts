@@ -442,6 +442,16 @@ export async function ingestSource(source: typeof sourcesTable.$inferSelect): Pr
                 ? article.imageUrl
                 : sql`${articlesTable.imageUrl}`,
             },
+            // Skip the update when nothing would change. Each run sees up to 50
+            // items per feed, most already stored, and Postgres writes a new
+            // row version for every update even when the values are the same.
+            // That churn was most of the database's disk writes and left the
+            // table needing constant vacuuming. These conditions mirror `set`.
+            setWhere: sql`${articlesTable.summary} IS DISTINCT FROM excluded.summary
+              OR ${articlesTable.category} IS DISTINCT FROM excluded.category
+              OR excluded.published_date < ${articlesTable.publishedDate}
+              OR (excluded.image_url IS NOT NULL
+                  AND excluded.image_url IS DISTINCT FROM ${articlesTable.imageUrl})`,
           });
         inserted++;
         if (!existingUrls.has(item.link)) added++;
