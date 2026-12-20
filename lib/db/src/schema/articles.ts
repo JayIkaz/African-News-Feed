@@ -27,6 +27,10 @@ export const articlesTable = pgTable("articles", {
   categoryIdx: index("articles_category_idx").on(table.category),
   sourceIdx: index("articles_source_idx").on(table.sourceId),
   publishedIdx: index("articles_published_idx").on(table.publishedDate),
+  // Lets the countries endpoint (stories and distinct publishers per country)
+  // run as an index-only scan. Without it the query read the whole table and
+  // sorted to disk on every call. See drizzle/0003_disk_io.sql.
+  countrySourceIdx: index("articles_country_source_id_idx").on(table.country, table.sourceId, table.id),
 }));
 
 export const insertArticleSchema = createInsertSchema(articlesTable).omit({ id: true, createdAt: true });

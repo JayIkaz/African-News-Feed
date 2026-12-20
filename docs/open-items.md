@@ -13,6 +13,15 @@ ships. Last reviewed 2026-12-18.
   the Vercel schedule has run reliably for a week. The same move is planned
   for AI-Watch.
 
+## Database load
+- **Confirm the Disk IO fix held.** Supabase warned on 20 December that the
+  project was exhausting its Disk IO budget. `0003_disk_io.sql` was applied to
+  production by hand that day and 1.0.2 stops the import rewriting unchanged
+  stories. Check the Disk IO graph in the Supabase dashboard a few days after
+  1.0.2 deploys; upgrade the compute add-on only if it is still near the limit.
+  The Vercel Cron move above runs the import about 20 times as often, so check
+  again after that.
+
 ## Security
 - **Zod 3 to Zod 4.** Zod 3 has a high-severity memory exhaustion issue when
   validating oversized collections, fixed only in Zod 4.6.6. The API

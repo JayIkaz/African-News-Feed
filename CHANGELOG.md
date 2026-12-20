@@ -7,6 +7,14 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-20
+
+### Fixed
+- Pages could slow down or stall because the database was running out of its
+  disk allowance. The news import no longer rewrites stories that have not
+  changed, and the country list and category counts now come from indexes
+  rather than reading every story.
+
 ## [1.0.1] - 2026-12-18
 
 ### Security
@@ -34,6 +42,7 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/JayIkaz/African-News-Feed/releases/tag/v1.0.0
