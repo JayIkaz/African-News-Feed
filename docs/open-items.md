@@ -23,15 +23,6 @@ ships. Last reviewed 2026-12-18.
   again after that.
 
 ## Security
-- **Zod 3 to Zod 4.** Zod 3 has a high-severity memory exhaustion issue when
-  validating oversized collections, fixed only in Zod 4.6.6. The API
-  validates with Zod 3 (the catalog in `pnpm-workspace.yaml`, the
-  Orval-generated schemas and drizzle-zod). Moving means regenerating the
-  schemas and checking every route. Express limits JSON bodies to 100 KB by
-  default, which bounds the exposure.
-- **uuid inside Resend.** Resend's webhook library (svix) uses uuid 10, which
-  has a moderate buffer issue when a buffer is passed to v3, v5 or v6. The
-  API does not call these. Clears when Resend updates svix.
 - **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
   regenerating the client and schemas. The next `codegen` run will change
   them, and should be its own pull request.

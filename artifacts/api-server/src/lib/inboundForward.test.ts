@@ -28,6 +28,7 @@ const event = (over: Partial<EmailReceivedEvent["data"]> = {}): EmailReceivedEve
     to: ["enquiries@africannewsfeed.news"],
     bcc: [],
     cc: [],
+    received_for: ["enquiries@africannewsfeed.news"],
     message_id: "<m1@example.com>",
     subject: "Hello",
     attachments: [],
