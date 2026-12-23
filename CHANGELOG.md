@@ -7,6 +7,13 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-23
+
+### Fixed
+- The newsletter form thanks people for subscribing and confirms the address.
+  New subscribers whose welcome email could not be sent were told they might
+  already be on the list.
+
 ## [1.0.4] - 2026-12-23
 
 ### Fixed
@@ -66,7 +73,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.1...v1.0.2
