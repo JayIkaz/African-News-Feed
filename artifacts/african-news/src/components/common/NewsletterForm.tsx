@@ -1,9 +1,11 @@
 import { useId, useState } from "react";
 import { Link } from "wouter";
+import { apiUrl } from "@/lib/apiUrl";
 
 type Status = "idle" | "submitting" | "done" | "error";
 
-const GENERIC_ERROR = "We could not subscribe you. Check your connection and try again.";
+const CONNECTION_ERROR = "We could not reach the site. Check your connection and try again.";
+const SERVER_ERROR = "We could not subscribe you because of a problem on our side. Try again later.";
 
 // One sign-up form for the sidebar and the footer. It says what we do with the
 // address, links to the privacy page, shows the outcome of the request, and
@@ -30,8 +32,7 @@ export function NewsletterForm({ headingLevel: Heading = "h3" }: NewsletterFormP
     setStatus("submitting");
     setError("");
     try {
-      const base = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
-      const res = await fetch(`${base}/api/newsletter/subscribe`, {
+      const res = await fetch(apiUrl("/api/newsletter/subscribe"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: address }),
@@ -42,7 +43,7 @@ export function NewsletterForm({ headingLevel: Heading = "h3" }: NewsletterFormP
             ? "Enter a valid email address."
             : res.status === 429
               ? "Too many attempts. Wait a few minutes and try again."
-              : GENERIC_ERROR,
+              : SERVER_ERROR,
         );
         setStatus("error");
         return;
@@ -53,7 +54,7 @@ export function NewsletterForm({ headingLevel: Heading = "h3" }: NewsletterFormP
       setEmail("");
       setStatus("done");
     } catch {
-      setError(GENERIC_ERROR);
+      setError(CONNECTION_ERROR);
       setStatus("error");
     }
   };

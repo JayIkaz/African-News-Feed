@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { apiUrl } from "@/lib/apiUrl";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -21,8 +22,7 @@ export default function Unsubscribe() {
     setStatus("working");
     setMessage("");
     try {
-      const base = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
-      const res = await fetch(`${base}/api/newsletter/unsubscribe`, {
+      const res = await fetch(apiUrl("/api/newsletter/unsubscribe"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ e: email, t: token }),

@@ -7,6 +7,16 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-23
+
+### Fixed
+- Newsletter sign-up works again. Since 24 October every attempt failed with
+  a message about the reader's connection, and no address was saved.
+- The unsubscribe page, and the unsubscribe button some mail apps show, work
+  again. They failed for the same reason.
+- The sign-up form mentions the reader's connection only when the request
+  could not be sent. A fault on the site is described as one.
+
 ## [1.0.3] - 2026-12-23
 
 ### Security
@@ -56,7 +66,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.0...v1.0.1
