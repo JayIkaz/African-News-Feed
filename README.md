@@ -55,9 +55,10 @@ Run each long-lived command in its own terminal. The API and the website both de
 ```sh
 export DATABASE_URL=postgresql://user:password@localhost:5432/anf
 
-# Create the tables
+# Create the tables (only for a brand-new, empty database -- migrations in
+# lib/db/drizzle/ include hand-written RLS policies that a push can remove
+# from a database that already has them)
 pnpm --filter @workspace/db run push
-
 # API on port 8080. It seeds the publisher list if the table is empty.
 PORT=8080 pnpm --filter @workspace/api-server run dev
 
