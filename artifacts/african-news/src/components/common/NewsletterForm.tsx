@@ -65,11 +65,13 @@ export function NewsletterForm({ headingLevel: Heading = "h3" }: NewsletterFormP
       <p className="an-nl-blurb">
         Join the mailing list. We store your email address to contact you about African News Feed, and every email has an unsubscribe link.
       </p>
+      {/* No email is sent to an address that is already on the list, or when
+          sending fails. The second message is true in both cases. */}
       {status === "done" ? (
         <p className="an-nl-status" role="status">
           {emailSent
-            ? `You are on the list. A welcome email is on its way to ${subscribedAs}. If it does not arrive within a few minutes, check your spam folder.`
-            : "You are on the list. If this address was already subscribed, we have not sent a second welcome email."}
+            ? `Thank you for subscribing. We have sent a welcome email to ${subscribedAs}. If you cannot see it in a few minutes, look in your spam folder.`
+            : `Thank you for subscribing. ${subscribedAs} is on our mailing list.`}
         </p>
       ) : (
         <form className="an-nl-form" onSubmit={submit}>

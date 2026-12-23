@@ -22,6 +22,13 @@ ships. Last reviewed 2026-12-18.
   The Vercel Cron move above runs the import about 20 times as often, so check
   again after that.
 
+## Email
+- **Sending domain not verified.** On 23 December Resend refused a welcome
+  email because the MX record for `send.notifications.africannewsfeed.news` is
+  missing from DNS. Copies of mail to enquiries@ and advertise@ are sent from
+  the same domain. Add the record at Namecheap (priority 10, value
+  `feedback-smtp.eu-west-1.amazonses.com`) and verify the domain in Resend.
+
 ## Security
 - **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
   regenerating the client and schemas. The next `codegen` run will change

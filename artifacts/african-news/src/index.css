@@ -1684,6 +1684,7 @@ html {
 }
 
 .an-nl-status {
+  overflow-wrap: anywhere; /* a long email address must not widen the column */
   font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
