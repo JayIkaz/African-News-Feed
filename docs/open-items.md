@@ -40,10 +40,3 @@ ships. Last reviewed 2026-12-18.
 - **Version endpoint.** `docs/release-standard.md` asks each app to report the
   version and commit it is running (for example `/api/version`) and to include
   both in error logs. Not built yet.
-
-## Tidy-up
-- **Replit leftovers.** `.replit`, `.replitignore`, `.agents/` and
-  `attached_assets/`.
-- **`db push` in the README.** Running it locally tells people to push the
-  schema. Migrations in `lib/db/drizzle/` include hand-written RLS policies
-  (`0001_rls_policies.sql`), which a push against a real database can remove.
