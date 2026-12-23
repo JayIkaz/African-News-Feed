@@ -7,6 +7,20 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-23
+
+### Security
+- Zod, which the API uses to check data, updated from version 3 to 4.6.7.
+  This closes a high-severity issue where very large lists could exhaust
+  memory. The API checks no visitor-supplied lists with it, so it could not
+  be reached here.
+- The Resend email library updated from 6.9.4 to 6.51.0. It no longer includes
+  uuid, which had a moderate buffer issue. The API did not use the affected
+  functions.
+- esbuild, which builds the API and the website, updated from 0.27.3 to
+  0.28.2. This closes an issue that let its development server on Windows
+  expose files. It never runs on the live site.
+
 ## [1.0.2] - 2026-12-20
 
 ### Fixed
@@ -42,7 +56,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/JayIkaz/African-News-Feed/releases/tag/v1.0.0
