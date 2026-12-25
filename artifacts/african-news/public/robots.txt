@@ -105,6 +105,17 @@ Disallow: /
 User-agent: Scrapy
 Disallow: /
 
+# Exa's crawler made almost all of the site's and API's traffic in December
+# 2026 (about 430,000 requests in 12 hours), which pushed the Vercel bill onto
+# a paid CDN tier. It is also denied by a Vercel firewall rule ("Block Exa
+# crawler") on both projects; this line asks it to stop requesting at all.
+
+User-agent: ExaSearchBot
+Disallow: /
+
+User-agent: ExaBot
+Disallow: /
+
 # Everything else: allowed, but paced. Crawl-delay is advisory and ignored by
 # Google (which is why Googlebot has its own block above), but Bing and several
 # smaller crawlers do honour it.
