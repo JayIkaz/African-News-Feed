@@ -4,6 +4,10 @@ Mail sent to the site's addresses (`enquiries@`, `advertise@`) is received by
 Resend. `POST /api/inbound/resend` is the webhook that copies each message to a
 personal inbox.
 
+The Resend account has one webhook for all its domains. Mail to `brief@aukizan.com`,
+the address of our other site, therefore arrives here too and is forwarded from
+`Aukizan inbox <brief@aukizan.com>`. Turning this webhook off stops both.
+
 ## How it works
 
 1. Resend receives a message and sends an `email.received` event to the webhook.
@@ -38,7 +42,7 @@ can label each mailbox.
 | `RESEND_INBOUND_API_KEY` | A **full-access** Resend key. Reading a received message needs it; a send-only key is refused with a 401. Kept separate from the welcome email's send-only key so the public newsletter path holds no more access than it needs. |
 | `RESEND_API_KEY` | Fallback when `RESEND_INBOUND_API_KEY` is not set, so one full-access key can serve both. A send-only key here fails at the read step. |
 | `RESEND_WEBHOOK_SECRET` | Signing secret of the webhook, from the Resend dashboard (starts `whsec_`). |
-| `INBOUND_FORWARD_TO` | Where copies go. One address or several, comma-separated. An address on africannewsfeed.news is refused, because the copy would be received and forwarded again. |
+| `INBOUND_FORWARD_TO` | Where copies go. One address or several, comma-separated. An address on africannewsfeed.news or aukizan.com is refused, because the copy would be received and forwarded again. |
 | `INBOUND_FORWARD_FROM` | Optional. A fixed sender for every copy, which replaces the per-mailbox sender. Must be on a verified Resend domain. |
 
 Until a key, the signing secret and `INBOUND_FORWARD_TO` are all set the route answers 503 and forwards

@@ -1,16 +1,32 @@
 import type { EmailReceivedEvent, Resend } from "resend";
 
-// Mail sent to the site's addresses (enquiries@, advertise@) is received by
-// Resend. This module turns a Resend "email.received" event into a copy sent
-// to a personal inbox, so nobody has to open the Resend dashboard to read it.
+// Mail sent to our addresses (enquiries@ and advertise@ here, brief@ on
+// aukizan.com) is received by Resend. This module turns a Resend
+// "email.received" event into a copy sent to a personal inbox, so nobody has to
+// open the Resend dashboard to read it.
+//
+// The Resend account has one webhook for all its domains, so mail for our other
+// site, Aukizan, arrives here too.
+interface Site {
+  domain: string;
+  senderName: (mailbox: string) => string;
+}
 
-const OWN_DOMAIN = "africannewsfeed.news";
+const NEWS_FEED: Site = {
+  domain: "africannewsfeed.news",
+  senderName: (mailbox) => `African News Feed ${mailbox}`,
+};
+const SITES: Site[] = [
+  NEWS_FEED,
+  // Not "Aukizan brief", which would look like the weekly brief itself.
+  { domain: "aukizan.com", senderName: () => "Aukizan inbox" },
+];
 
-// Sent from the verified main domain, the same one the welcome email uses.
-// Copies cannot loop: they go to a personal inbox (see inboundConfig), and mail
-// from our own domain is never forwarded. The visitor's own address goes in Reply-To, never in From:
-// sending as someone else's address fails their SPF and DMARC checks.
-const SENDING_DOMAIN = OWN_DOMAIN;
+// Copies are sent from the domain the message was sent to. Both are verified in
+// Resend. Copies cannot loop: they go to a personal inbox (see inboundConfig),
+// and mail from our own domains is never forwarded. The visitor's own address
+// goes in Reply-To, never in From: sending as someone else's address fails
+// their SPF and DMARC checks.
 
 export interface InboundConfig {
   apiKey: string;
@@ -30,9 +46,13 @@ export function addressOf(value: string): string {
   return (angle ? angle[1] : value).trim().toLowerCase();
 }
 
-export function isOwnAddress(value: string): boolean {
+function siteOf(value: string): Site | undefined {
   const domain = addressOf(value).split("@").pop() ?? "";
-  return domain === OWN_DOMAIN || domain.endsWith(`.${OWN_DOMAIN}`);
+  return SITES.find((site) => domain === site.domain || domain.endsWith(`.${site.domain}`));
+}
+
+export function isOwnAddress(value: string): boolean {
+  return siteOf(value) !== undefined;
 }
 
 // Reading a received message needs a full-access Resend key; the send-only key
@@ -58,7 +78,7 @@ export function inboundConfig(env: NodeJS.ProcessEnv = process.env): InboundConf
   if (missing.length > 0) return { ok: false, reason: `${missing.join(", ")} not set` };
 
   if (forwardTo.some(isOwnAddress)) {
-    return { ok: false, reason: `INBOUND_FORWARD_TO points at ${OWN_DOMAIN}, which would loop` };
+    return { ok: false, reason: "INBOUND_FORWARD_TO points at one of our own domains, which would loop" };
   }
   return {
     ok: true,
@@ -103,11 +123,15 @@ export function mailboxOf(recipients: string[]): string {
   return local.slice(0, 32) || "inbound";
 }
 
-// "African News Feed enquiries <enquiries@africannewsfeed.news>". Any
+// The sender of the copy, for example "African News Feed enquiries
+// <enquiries@africannewsfeed.news>" or "Aukizan inbox <brief@aukizan.com>". Any
 // local part works on a verified domain, and it gives a mail filter something
 // to match on.
-export function senderFor(mailbox: string): string {
-  return `African News Feed ${mailbox} <${mailbox}@${SENDING_DOMAIN}>`;
+export function senderFor(recipients: string[]): string {
+  const own = recipients.find(isOwnAddress);
+  const site = (own && siteOf(own)) || NEWS_FEED;
+  const mailbox = mailboxOf(recipients);
+  return `${site.senderName(mailbox)} <${mailbox}@${site.domain}>`;
 }
 
 function describeFailure(error: { message?: string; statusCode?: number | null } | null): string {
@@ -190,7 +214,7 @@ export async function forwardReceivedEmail(
   });
 
   const message = {
-    from: config.from ?? senderFor(mailboxOf([...email.to, ...(email.cc ?? [])])),
+    from: config.from ?? senderFor([...email.to, ...(email.cc ?? [])]),
     to: config.forwardTo,
     replyTo: email.reply_to && email.reply_to.length > 0 ? email.reply_to : email.from,
     subject: subject.slice(0, 250),

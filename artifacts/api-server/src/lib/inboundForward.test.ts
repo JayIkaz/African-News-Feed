@@ -96,6 +96,8 @@ describe("addressOf and isOwnAddress", () => {
   it("matches the site's domain and its subdomains only", () => {
     assert.equal(isOwnAddress("enquiries@africannewsfeed.news"), true);
     assert.equal(isOwnAddress("African News Feed <hello@africannewsfeed.news>"), true);
+    assert.equal(isOwnAddress("brief@aukizan.com"), true);
+    assert.equal(isOwnAddress("x@evilaukizan.com"), false);
     assert.equal(isOwnAddress("x@evilafricannewsfeed.news"), false);
     assert.equal(isOwnAddress("x@africannewsfeed.news.example.com"), false);
     assert.equal(isOwnAddress("ada@gmail.com"), false);
@@ -121,8 +123,10 @@ describe("mailboxOf and senderFor", () => {
     assert.equal(mailboxOf([`${"a".repeat(80)}@africannewsfeed.news`]).length, 32);
   });
 
-  it("builds a sender on the verified sending subdomain", () => {
-    assert.equal(senderFor("enquiries"), "African News Feed enquiries <enquiries@africannewsfeed.news>");
+  it("builds a sender on the domain the message was sent to", () => {
+    assert.equal(senderFor(["enquiries@africannewsfeed.news"]), "African News Feed enquiries <enquiries@africannewsfeed.news>");
+    assert.equal(senderFor(["ada@example.com", "Brief@Aukizan.com"]), "Aukizan inbox <brief@aukizan.com>");
+    assert.equal(senderFor(["ada@example.com"]), "African News Feed inbound <inbound@africannewsfeed.news>");
   });
 });
 
@@ -178,10 +182,27 @@ describe("inboundConfig", () => {
     const r = inboundConfig({ ...full, INBOUND_FORWARD_TO: "me@gmail.com, enquiries@africannewsfeed.news" });
     assert.ok(!r.ok);
     assert.match(r.reason, /loop/);
+    const other = inboundConfig({ ...full, INBOUND_FORWARD_TO: "brief@aukizan.com" });
+    assert.ok(!other.ok);
+    assert.match(other.reason, /loop/);
   });
 });
 
 describe("forwardReceivedEmail", () => {
+  it("labels mail for Aukizan as Aukizan, and still answers the sender", async () => {
+    const { client, sent } = fakeClient({ received: { to: ["brief@aukizan.com"] } });
+    await forwardReceivedEmail(client, config, event({ to: ["brief@aukizan.com"] }));
+    assert.equal(sent[0].payload.from, "Aukizan inbox <brief@aukizan.com>");
+    assert.equal(sent[0].payload.replyTo, "Ada <ada@example.com>");
+  });
+
+  it("does not forward Aukizan's own mail", async () => {
+    const { client, sent } = fakeClient({});
+    const out = await forwardReceivedEmail(client, config, event({ from: "Aukizan <brief@aukizan.com>" }));
+    assert.equal(out.status, "ignored");
+    assert.equal(sent.length, 0);
+  });
+
   it("forwards a plain message with the sender in Reply-To", async () => {
     const { client, sent } = fakeClient({});
     const out = await forwardReceivedEmail(client, config, event());
