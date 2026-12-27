@@ -7,6 +7,12 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
+### Changed
+- The welcome email comes from hello@africannewsfeed.news instead of an address
+  on notifications.africannewsfeed.news.
+
 ## [1.0.5] - 2026-12-23
 
 ### Fixed
@@ -73,7 +79,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.2...v1.0.3

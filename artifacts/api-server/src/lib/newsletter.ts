@@ -6,10 +6,10 @@ export const COMPANY_LINE =
   "Auvane Limited, trading as Aukizan. Registered in England and Wales, company number 13726607. " +
   "Registered office: 61 Bridge Street, Kington, United Kingdom, HR5 3DJ.";
 
-// Resend only sends from a domain you have verified. notifications.africannewsfeed.news
+// Resend only sends from a domain you have verified. africannewsfeed.news
 // is verified in the account; onboarding@resend.dev is restricted to the
 // account owner's own address, so it cannot be used for readers.
-const DEFAULT_FROM = "African News Feed <hello@notifications.africannewsfeed.news>";
+const DEFAULT_FROM = "African News Feed <hello@africannewsfeed.news>";
 
 export interface EmailConfig {
   apiKey: string;
