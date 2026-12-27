@@ -22,6 +22,13 @@ ships. Last reviewed 2026-12-18.
   The Vercel Cron move above runs the import about 20 times as often, so check
   again after that.
 
+- **Confirm the bandwidth fix held.** On 27 December Supabase warned that the
+  organisation had passed the Free plan's 5 GB of egress, and that limits apply
+  from 27 January 2027. The quota is shared with AI-Watch. The sitemap read
+  5,000 whole articles every hour (about 2.6 GB a month) and now reads only
+  their ids and dates. Check the Usage page in Supabase a week after this
+  deploys. If it is still near the limit, look at crawler traffic next.
+
 ## Security
 - **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
   regenerating the client and schemas. The next `codegen` run will change

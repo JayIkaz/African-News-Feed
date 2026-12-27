@@ -2,7 +2,6 @@ import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { articlesTable, sourcesTable } from "@workspace/db/schema";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
-import { articleSelection, buildArticleResponse } from "../lib/articleSelect";
 import { categoryPath, countryPath, sourcePath } from "../lib/slugs";
 
 const router: IRouter = Router();
@@ -82,34 +81,18 @@ router.get("/", async (_req, res) => {
       entries.push(urlEntry(`${SITE_URL}${sourcePath(row.id)}`, today, "daily", "0.5"));
     }
 
-    // Articles — paginated the same way routes/articles.ts does it
-    const limit = 100;
-    let offset = 0;
-    let fetched = 0;
-    const maxArticles = 5000; // safety cap; raise if the archive grows past this
+    // Articles — the newest 5,000, read in one query. Only the id and the date
+    // are selected: this runs every hour, and reading whole articles used about
+    // half of the database's monthly bandwidth allowance.
+    const articleRows = await db
+      .select({ id: articlesTable.id, publishedDate: articlesTable.publishedDate })
+      .from(articlesTable)
+      .orderBy(desc(articlesTable.publishedDate))
+      .limit(5000); // safety cap; raise if the archive should be listed further back
 
-    while (fetched < maxArticles) {
-      const rows = await db
-        .select(articleSelection)
-        .from(articlesTable)
-        .leftJoin(sourcesTable, eq(articlesTable.sourceId, sourcesTable.id))
-        .orderBy(desc(articlesTable.publishedDate))
-        .limit(limit)
-        .offset(offset);
-
-      if (rows.length === 0) break;
-
-      for (const row of rows) {
-        const article = buildArticleResponse(row);
-        const lastmod = new Date(article.publishedDate).toISOString().split("T")[0];
-        entries.push(
-          urlEntry(`${SITE_URL}/article/${article.id}`, lastmod, "never", "0.6")
-        );
-      }
-
-      fetched += rows.length;
-      offset += limit;
-      if (rows.length < limit) break;
+    for (const row of articleRows) {
+      const lastmod = row.publishedDate.toISOString().split("T")[0];
+      entries.push(urlEntry(`${SITE_URL}/article/${row.id}`, lastmod, "never", "0.6"));
     }
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -119,7 +102,7 @@ ${entries.join("\n")}
 
     res.setHeader("Content-Type", "application/xml");
     // s-maxage is what Vercel's CDN reads; max-age alone only caches in the
-    // browser, so every crawler fetch was re-running the ~50 queries above.
+    // browser, so every crawler fetch was re-running the queries above.
     // stale-while-revalidate lets the edge serve the previous copy while it
     // refreshes, so a crawl burst never queues behind a rebuild.
     res.setHeader(
