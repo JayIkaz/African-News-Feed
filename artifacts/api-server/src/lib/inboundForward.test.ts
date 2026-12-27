@@ -95,7 +95,7 @@ describe("addressOf and isOwnAddress", () => {
 
   it("matches the site's domain and its subdomains only", () => {
     assert.equal(isOwnAddress("enquiries@africannewsfeed.news"), true);
-    assert.equal(isOwnAddress("African News Feed <hello@notifications.africannewsfeed.news>"), true);
+    assert.equal(isOwnAddress("African News Feed <hello@africannewsfeed.news>"), true);
     assert.equal(isOwnAddress("x@evilafricannewsfeed.news"), false);
     assert.equal(isOwnAddress("x@africannewsfeed.news.example.com"), false);
     assert.equal(isOwnAddress("ada@gmail.com"), false);
@@ -122,7 +122,7 @@ describe("mailboxOf and senderFor", () => {
   });
 
   it("builds a sender on the verified sending subdomain", () => {
-    assert.equal(senderFor("enquiries"), "African News Feed enquiries <enquiries@notifications.africannewsfeed.news>");
+    assert.equal(senderFor("enquiries"), "African News Feed enquiries <enquiries@africannewsfeed.news>");
   });
 });
 
@@ -137,9 +137,9 @@ describe("inboundConfig", () => {
   });
 
   it("takes a fixed sender from INBOUND_FORWARD_FROM, and ignores an empty one", () => {
-    const set = inboundConfig({ ...full, INBOUND_FORWARD_FROM: "Desk <desk@notifications.africannewsfeed.news>" });
+    const set = inboundConfig({ ...full, INBOUND_FORWARD_FROM: "Desk <desk@africannewsfeed.news>" });
     assert.ok(set.ok);
-    assert.equal(set.config.from, "Desk <desk@notifications.africannewsfeed.news>");
+    assert.equal(set.config.from, "Desk <desk@africannewsfeed.news>");
     const empty = inboundConfig({ ...full, INBOUND_FORWARD_FROM: "" });
     assert.ok(empty.ok);
     assert.equal(empty.config.from, undefined);
@@ -188,7 +188,7 @@ describe("forwardReceivedEmail", () => {
     assert.deepEqual(out, { status: "forwarded", id: "out_1", attachments: "none" });
     assert.equal(sent.length, 1);
     const p = sent[0].payload;
-    assert.equal(p.from, "African News Feed enquiries <enquiries@notifications.africannewsfeed.news>");
+    assert.equal(p.from, "African News Feed enquiries <enquiries@africannewsfeed.news>");
     assert.deepEqual(p.to, ["owner@gmail.com"]);
     assert.equal(p.replyTo, "Ada <ada@example.com>");
     assert.equal(p.subject, "Hello");
@@ -202,7 +202,7 @@ describe("forwardReceivedEmail", () => {
   it("names the mailbox in the sender and leaves the subject as the visitor wrote it", async () => {
     const { client, sent } = fakeClient({ received: { to: ["Advertise@africannewsfeed.news"], subject: "  Rates " } });
     await forwardReceivedEmail(client, config, event());
-    assert.equal(sent[0].payload.from, "African News Feed advertise <advertise@notifications.africannewsfeed.news>");
+    assert.equal(sent[0].payload.from, "African News Feed advertise <advertise@africannewsfeed.news>");
     assert.equal(sent[0].payload.subject, "Rates");
   });
 
@@ -211,14 +211,14 @@ describe("forwardReceivedEmail", () => {
       received: { to: ["ada@example.com"], cc: ["enquiries@africannewsfeed.news"] },
     });
     await forwardReceivedEmail(client, config, event());
-    assert.equal(sent[0].payload.from, "African News Feed enquiries <enquiries@notifications.africannewsfeed.news>");
+    assert.equal(sent[0].payload.from, "African News Feed enquiries <enquiries@africannewsfeed.news>");
   });
 
   it("uses the fixed sender when one is configured", async () => {
     const { client, sent } = fakeClient({});
-    const fixed = { ...config, from: "Desk <desk@notifications.africannewsfeed.news>" };
+    const fixed = { ...config, from: "Desk <desk@africannewsfeed.news>" };
     await forwardReceivedEmail(client, fixed, event());
-    assert.equal(sent[0].payload.from, "Desk <desk@notifications.africannewsfeed.news>");
+    assert.equal(sent[0].payload.from, "Desk <desk@africannewsfeed.news>");
   });
 
   it("cuts a very long subject to 250 characters", async () => {
@@ -321,7 +321,7 @@ describe("forwardReceivedEmail", () => {
     const out = await forwardReceivedEmail(
       client,
       config,
-      event({ from: "African News Feed inbound <inbound@notifications.africannewsfeed.news>" }),
+      event({ from: "African News Feed inbound <inbound@africannewsfeed.news>" }),
     );
     assert.equal(out.status, "ignored");
     assert.equal(calls.get, 0);

@@ -6,10 +6,11 @@ import type { EmailReceivedEvent, Resend } from "resend";
 
 const OWN_DOMAIN = "africannewsfeed.news";
 
-// Sent from the verified notifications subdomain, the same one the welcome
-// email uses. The visitor's own address goes in Reply-To, never in From:
+// Sent from the verified main domain, the same one the welcome email uses.
+// Copies cannot loop: they go to a personal inbox (see inboundConfig), and mail
+// from our own domain is never forwarded. The visitor's own address goes in Reply-To, never in From:
 // sending as someone else's address fails their SPF and DMARC checks.
-const SENDING_DOMAIN = `notifications.${OWN_DOMAIN}`;
+const SENDING_DOMAIN = OWN_DOMAIN;
 
 export interface InboundConfig {
   apiKey: string;
@@ -102,7 +103,7 @@ export function mailboxOf(recipients: string[]): string {
   return local.slice(0, 32) || "inbound";
 }
 
-// "African News Feed enquiries <enquiries@notifications.africannewsfeed.news>". Any
+// "African News Feed enquiries <enquiries@africannewsfeed.news>". Any
 // local part works on a verified domain, and it gives a mail filter something
 // to match on.
 export function senderFor(mailbox: string): string {

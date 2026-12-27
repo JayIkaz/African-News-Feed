@@ -11,9 +11,9 @@ personal inbox.
    signature gets 401 and nothing is forwarded.
 3. It fetches the full message from Resend (the event carries no body) and sends
    a copy to `INBOUND_FORWARD_TO`. The copy comes from the mailbox it was sent
-   to, on the verified sending subdomain: a message to `enquiries@` arrives from
-   `African News Feed enquiries <enquiries@notifications.africannewsfeed.news>`, one to
-   `advertise@` from `advertise@notifications...`. The mailbox name is reduced
+   to, on the verified main domain: a message to `enquiries@` arrives from
+   `African News Feed enquiries <enquiries@africannewsfeed.news>`, one to
+   `advertise@` from `advertise@africannewsfeed.news`. The mailbox name is reduced
    to plain address characters, a `+tag` is dropped, and `inbound` is used when
    none of the recipients is on our domain.
 4. The copy keeps the subject exactly as the sender wrote it (`(no subject)` if
@@ -28,7 +28,7 @@ personal inbox.
 Replying to the copy answers the sender, using `Reply-To`. Which address the
 reply is sent from is chosen in Gmail's From line; once "Send mail as" is set up
 for `enquiries@`, pick it there. Because the mailbox is in the sender address and
-not the subject, a Gmail filter on `from:enquiries@notifications.africannewsfeed.news`
+not the subject, a Gmail filter on `from:enquiries@africannewsfeed.news`
 can label each mailbox.
 
 ## Settings (Vercel, API project)
