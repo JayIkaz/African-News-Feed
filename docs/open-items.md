@@ -40,23 +40,21 @@ ships. Last reviewed 2026-12-30.
   Over the limit, Supabase can refuse requests to both apps.
 
 ## Publisher feeds
-Checked against the ingestion logs from 17 to 30 December.
-- **New addresses.** Garowe Online moved to `/feed/en`, which was read and
-  works. The Citizen Tanzania and Mwananchi have given 404 since 1 December; the
-  likely new addresses are
-  `https://www.thecitizen.co.tz/service/rss/tanzania/2486554/feed.rss` and
-  `https://www.mwananchi.co.tz/service/rss/mw/2733734/feed.rss`, listed by
-  Feedspot and not yet read by the job. `sources` is changed by hand; `seeds.ts`
-  only fills an empty database.
-- **No working address found.** Daily Monitor Uganda has given 404 since 30
-  November. It is from the same publisher as the two Tanzanian papers. Only its
-  business section has a known address of the same form
-  (`/service/rss/uganda/1448284/feed.rss`), and a feed directory reports that one
-  failing since 20 December.
-- **Refusing the job.** The Herald Zimbabwe and Sudan Tribune answer 403,
-  NewZimbabwe closes the connection and The Reporter Ethiopia answers 520. The
-  first three feeds are live when read from elsewhere, so they appear to block
-  GitHub's servers. Ask the publishers to allow the job, or switch the feeds off.
+The live `sources` table was changed by hand on 30 December 2026, after checking
+the ingestion logs from 17 December. `seeds.ts` only fills an empty database.
+- **Confirm three new addresses.** Garowe Online moved to `/feed/en`. The Citizen
+  Tanzania and Mwananchi had given 404 since 1 December and now use
+  `/service/rss/tanzania/2486554/feed.rss` and `/service/rss/mw/2733734/feed.rss`,
+  taken from a feed directory. Check that the job reads all three.
+- **Five feeds are switched off.** Their old stories stay on the site. To bring
+  one back, set `is_active` to true.
+  - The Herald Zimbabwe and Sudan Tribune answered 403, and NewZimbabwe closed the
+    connection. Their feeds are live when read from elsewhere, so they appear to
+    block GitHub's servers. Ask the publishers to allow the job.
+  - The Reporter Ethiopia answered 520.
+  - Daily Monitor Uganda gave 404 since 30 November. Only its business section has
+    a known new address (`/service/rss/uganda/1448284/feed.rss`), and a feed
+    directory reports that one failing since 20 December.
 - **Leave alone.** Connectionivoirienne often answers 429 (too many requests) but
   still gets through on most days. Daily Nation fails now and then.
 
