@@ -1,8 +1,9 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { articlesTable, sourcesTable } from "@workspace/db/schema";
-import { eq, desc, like, or, count } from "drizzle-orm";
+import { eq, count } from "drizzle-orm";
 import { articleSelection, buildArticleResponse } from "../lib/articleSelect";
+import { matchesSearch, newestMatchFirst } from "../lib/searchQuery";
 
 const router: IRouter = Router();
 
@@ -14,17 +15,11 @@ router.get("/", async (req, res) => {
       return;
     }
 
-    const query = `%${q.trim()}%`;
     const pageNum = Math.max(1, parseInt(page));
     const limitNum = Math.min(100, parseInt(limit) || 20);
     const offset = (pageNum - 1) * limitNum;
 
-    const searchCondition = or(
-      like(articlesTable.title, query),
-      like(articlesTable.summary, query),
-      like(articlesTable.country, query),
-      like(articlesTable.category, query)
-    );
+    const searchCondition = matchesSearch(q);
 
     const [rows, totalRows] = await Promise.all([
       db
@@ -32,7 +27,7 @@ router.get("/", async (req, res) => {
         .from(articlesTable)
         .leftJoin(sourcesTable, eq(articlesTable.sourceId, sourcesTable.id))
         .where(searchCondition)
-        .orderBy(desc(articlesTable.publishedDate))
+        .orderBy(newestMatchFirst)
         .limit(limitNum)
         .offset(offset),
       db.select({ count: count() }).from(articlesTable).where(searchCondition),
