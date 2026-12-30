@@ -97,7 +97,7 @@ export const SOURCES = [
   // Sudan — WAF-blocked at last check; kept for retry from other networks.
   { name: "Sudan Tribune", country: "Sudan", homepage: "https://sudantribune.com", rssUrl: "https://sudantribune.com/feed/" },
   // Somalia — feed returned HTTP 500 at last check; kept for retry.
-  { name: "Garowe Online", country: "Somalia", homepage: "https://www.garoweonline.com", rssUrl: "https://www.garoweonline.com/en/feed" },
+  { name: "Garowe Online", country: "Somalia", homepage: "https://www.garoweonline.com", rssUrl: "https://www.garoweonline.com/feed/en" },
 ];
 
 export async function seedSourcesIfEmpty(): Promise<void> {

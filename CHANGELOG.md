@@ -7,6 +7,14 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-30
+
+### Fixed
+- Search ignores capitals. A search for "nigeria" found six stories because it
+  only matched the word in lower case; it now finds every story that mentions
+  Nigeria. Several words can be typed in any order, the start of a word is
+  enough ("elect" finds "election"), and results come back faster.
+
 ## [1.1.0] - 2026-12-27
 
 ### Changed
@@ -79,7 +87,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.3...v1.0.4

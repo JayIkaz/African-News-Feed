@@ -1,17 +1,18 @@
 # Open items
 
 Known gaps and deferred work. Remove an item when the release that closes it
-ships. Last reviewed 2026-12-18.
+ships. Last reviewed 2026-12-30.
 
 ## Ingestion schedule
-- **Move ingestion from GitHub Actions to Vercel Cron.** The workflow asks for
-  a run every 15 minutes, but GitHub starts one only every three to six hours:
-  five runs on 17 December. Vercel Cron runs on time. Check before moving: the
-  run time against the API function's 60-second limit, which may mean
-  splitting the run by publisher; where `DATABASE_URL` is held; and that a
-  manual run is still possible. Keep the GitHub workflow for manual runs until
-  the Vercel schedule has run reliably for a week. The same move is planned
-  for AI-Watch.
+- **Start ingestion from Vercel Cron.** The workflow asks for a run every 15
+  minutes, but GitHub starts one only every three to ten hours: six runs on
+  29 and 30 December. Follow AI-Watch, which since 29 December has a Vercel timer
+  that asks GitHub to start the job (`docs/ingestion-schedule.md` in that
+  repository). The work stays on GitHub, so the API's 60-second limit and the
+  place `DATABASE_URL` is held do not matter; a run takes two to three minutes.
+  Wait until AI-Watch's timer has run well for a week, to 5 January 2027. It
+  needs a `CRON_SECRET` and a GitHub token that can start this repository's
+  workflow. Keep the GitHub schedule as the backup.
 
 ## Database load
 - **Confirm the Disk IO fix held.** Supabase warned on 20 December that the
@@ -25,9 +26,45 @@ ships. Last reviewed 2026-12-18.
 - **Confirm the bandwidth fix held.** On 27 December Supabase warned that the
   organisation had passed the Free plan's 5 GB of egress, and that limits apply
   from 27 January 2027. The quota is shared with AI-Watch. The sitemap read
-  5,000 whole articles every hour (about 2.6 GB a month) and now reads only
-  their ids and dates. Check the Usage page in Supabase a week after this
-  deploys. If it is still near the limit, look at crawler traffic next.
+  5,000 whole articles every hour (about 2.6 GB a month) and has read only their
+  ids and dates since 28 December. Estimated on 30 December from the database's
+  own query counts, both apps together should now use about 2 GB a month. That is
+  an estimate: check the daily figures since 28 December on the Usage page in
+  Supabase before 27 January. If they are still near the limit, look at crawler
+  traffic next.
+- **Database size will pass the free 500 MB.** The limit covers every project in
+  the organisation added together. On 30 December this database was 284 MB and
+  AI-Watch's 38 MB. About 42,000 stories a month add roughly 45 MB, and the
+  search index in 1.1.1 is expected to add 45 to 85 MB, so the limit is about
+  two to three months away. Either delete old stories or pay for the plan.
+  Over the limit, Supabase can refuse requests to both apps.
+
+## Publisher feeds
+The live `sources` table was changed by hand on 30 December 2026, after checking
+the ingestion logs from 17 December. `seeds.ts` only fills an empty database.
+- **Confirm three new addresses.** Garowe Online moved to `/feed/en`. The Citizen
+  Tanzania and Mwananchi had given 404 since 1 December and now use
+  `/service/rss/tanzania/2486554/feed.rss` and `/service/rss/mw/2733734/feed.rss`,
+  taken from a feed directory. Check that the job reads all three.
+- **Five feeds are switched off.** Their old stories stay on the site. To bring
+  one back, set `is_active` to true.
+  - The Herald Zimbabwe and Sudan Tribune answered 403, and NewZimbabwe closed the
+    connection. Their feeds are live when read from elsewhere, so they appear to
+    block GitHub's servers. Ask the publishers to allow the job.
+  - The Reporter Ethiopia answered 520.
+  - Daily Monitor Uganda gave 404 since 30 November. Only its business section has
+    a known new address (`/service/rss/uganda/1448284/feed.rss`), and a feed
+    directory reports that one failing since 20 December.
+- **Leave alone.** Connectionivoirienne often answers 429 (too many requests) but
+  still gets through on most days. Daily Nation fails now and then.
+
+## Previews
+- **Previews use the live database, by decision.** In Vercel `DATABASE_URL` is
+  one value for production and preview, so a preview can change live data. The
+  owner chose on 30 December 2026 to leave it that way. Take care when testing
+  anything that writes. If this changes, a third Supabase project is not possible
+  on the Free plan, which allows two; a free database elsewhere or Supabase Pro
+  would do it.
 
 ## Security
 - **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
