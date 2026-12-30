@@ -7,6 +7,12 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-30
+
+### Fixed
+- Searching for a very common word, such as "nigeria", no longer takes up to 20
+  seconds. Totals above 5,000 are shown as "5,000+".
+
 ## [1.1.1] - 2026-12-30
 
 ### Fixed
@@ -87,7 +93,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.4...v1.0.5

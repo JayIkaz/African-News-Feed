@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { articlesTable, sourcesTable } from "@workspace/db/schema";
 import { eq, count } from "drizzle-orm";
 import { articleSelection, buildArticleResponse } from "../lib/articleSelect";
-import { matchesSearch, newestMatchFirst } from "../lib/searchQuery";
+import { matchesSearch, MAX_COUNTED, newestFirst } from "../lib/searchQuery";
 
 const router: IRouter = Router();
 
@@ -21,19 +21,22 @@ router.get("/", async (req, res) => {
 
     const searchCondition = matchesSearch(q);
 
-    const [rows, totalRows] = await Promise.all([
-      db
-        .select(articleSelection)
-        .from(articlesTable)
-        .leftJoin(sourcesTable, eq(articlesTable.sourceId, sourcesTable.id))
-        .where(searchCondition)
-        .orderBy(newestMatchFirst)
-        .limit(limitNum)
-        .offset(offset),
-      db.select({ count: count() }).from(articlesTable).where(searchCondition),
-    ]);
+    const counted = db
+      .select({ id: articlesTable.id })
+      .from(articlesTable)
+      .where(searchCondition)
+      .limit(MAX_COUNTED)
+      .as("counted");
+    const [{ total }] = await db.select({ total: count() }).from(counted);
 
-    const total = totalRows[0]?.count ?? 0;
+    const rows = await db
+      .select(articleSelection)
+      .from(articlesTable)
+      .leftJoin(sourcesTable, eq(articlesTable.sourceId, sourcesTable.id))
+      .where(searchCondition)
+      .orderBy(newestFirst(total, offset))
+      .limit(limitNum)
+      .offset(offset);
 
     res.json({
       articles: rows.map(buildArticleResponse),

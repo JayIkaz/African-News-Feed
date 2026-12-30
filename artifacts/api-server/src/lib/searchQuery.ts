@@ -10,7 +10,20 @@ export function matchesSearch(text: string) {
   return sql`${searchDocument(articlesTable)} @@ regexp_replace(plainto_tsquery('simple', ${text})::text, '''( |$)', ''':*\\1', 'g')::tsquery`;
 }
 
-// Sorting on the bare column lets Postgres walk every story from the newest,
-// testing each one, which took eight seconds for a word that is not there. Adding
-// nothing to the date keeps the order and makes it use the search index.
-export const newestMatchFirst = sql`${articlesTable.publishedDate} + interval '0' desc`;
+// Counting stops here. An exact count has to visit every matching story, and for
+// a word such as "nigeria" (79,000 stories) that took 20 seconds. The website
+// shows a total this high as "5,000+", so change src/pages/Search.tsx with it.
+export const MAX_COUNTED = 5000;
+
+// Two ways to find the newest matches, each slow where the other is quick.
+//
+// A common word is soon met by walking the stories from the newest. A rare one is
+// not: the walk reads every story. So for a rare word, or a page far down the
+// list, the matches are taken from the search index and sorted. Adding nothing to
+// the date keeps the order and stops Postgres choosing the walk.
+export function newestFirst(total: number, offset: number) {
+  const walk = total >= MAX_COUNTED && offset < 200;
+  return walk
+    ? sql`${articlesTable.publishedDate} desc`
+    : sql`${articlesTable.publishedDate} + interval '0' desc`;
+}
