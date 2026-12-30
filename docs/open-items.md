@@ -59,9 +59,12 @@ the ingestion logs from 17 December. `seeds.ts` only fills an empty database.
   still gets through on most days. Daily Nation fails now and then.
 
 ## Previews
-- **Previews use the live database.** In Vercel `DATABASE_URL` is one value for
-  production and preview, so a preview can change live data. A third Supabase
-  project is not possible on the Free plan, which allows two.
+- **Previews use the live database, by decision.** In Vercel `DATABASE_URL` is
+  one value for production and preview, so a preview can change live data. The
+  owner chose on 30 December 2026 to leave it that way. Take care when testing
+  anything that writes. If this changes, a third Supabase project is not possible
+  on the Free plan, which allows two; a free database elsewhere or Supabase Pro
+  would do it.
 
 ## Security
 - **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
