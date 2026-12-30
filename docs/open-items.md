@@ -35,8 +35,8 @@ ships. Last reviewed 2026-12-30.
 - **Database size will pass the free 500 MB.** The limit covers every project in
   the organisation added together. On 30 December this database was 284 MB and
   AI-Watch's 38 MB. About 42,000 stories a month add roughly 45 MB, and the
-  search index in 1.1.1 is expected to add 45 to 85 MB, so the limit is about
-  two to three months away. Either delete old stories or pay for the plan.
+  search index in 1.1.1 added 56 MB, so the limit is between two and three months
+  away. Either delete old stories or pay for the plan.
   Over the limit, Supabase can refuse requests to both apps.
 
 ## Publisher feeds

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 const LIMIT = 20;
+// The API stops counting here (MAX_COUNTED in the API's searchQuery.ts).
+const MAX_COUNTED = 5000;
 
 // The query and the page number live in the address (/search?q=ghana&page=2),
 // so a results page can be shared and the Back button returns to it.
@@ -93,7 +95,7 @@ export default function Search() {
             <>
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
                 <h2 className="font-serif text-2xl font-bold">
-                  {data ? `${data.total.toLocaleString()} article${data.total !== 1 ? "s" : ""}` : "Results"}
+                  {data ? `${data.total.toLocaleString()}${data.total >= MAX_COUNTED ? "+" : ""} article${data.total !== 1 ? "s" : ""}` : "Results"}
                 </h2>
                 {data && totalPages > 1 && (
                   <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
