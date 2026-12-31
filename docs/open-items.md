@@ -43,12 +43,9 @@ ships. Last reviewed 2026-12-30.
 The live `sources` table was changed by hand on 30 and 31 December 2026, after
 checking the ingestion logs from 17 December. `seeds.ts` only fills an empty
 database. Garowe Online now uses `/feed/en`, The Citizen Tanzania
-`/tanzania/rss.xml` and Mwananchi `/mw/rss.xml`. The job read all three by
-31 December.
-- **Confirm Daily Monitor Uganda.** It gave 404 from 30 November. The Citizen and
-  Mwananchi, from the same publisher, came back once their addresses named a
-  section, so it was switched back on with `/uganda/rss.xml` on 31 December.
-  Check that the job reads it, and switch it off if not.
+`/tanzania/rss.xml`, Mwananchi `/mw/rss.xml` and Daily Monitor Uganda
+`/uganda/rss.xml`. The job read all four on 31 December. The last three share a
+publisher, whose feed addresses must name a section.
 - **Four feeds are switched off.** Their old stories stay on the site. To bring
   one back, set `is_active` to true.
   - The Herald Zimbabwe and Sudan Tribune answered 403, and NewZimbabwe closed the
