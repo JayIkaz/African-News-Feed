@@ -45,15 +45,16 @@ checking the ingestion logs from 17 December. `seeds.ts` only fills an empty
 database. Garowe Online now uses `/feed/en`, The Citizen Tanzania
 `/tanzania/rss.xml` and Mwananchi `/mw/rss.xml`. The job read all three by
 31 December.
-- **Five feeds are switched off.** Their old stories stay on the site. To bring
+- **Confirm Daily Monitor Uganda.** It gave 404 from 30 November. The Citizen and
+  Mwananchi, from the same publisher, came back once their addresses named a
+  section, so it was switched back on with `/uganda/rss.xml` on 31 December.
+  Check that the job reads it, and switch it off if not.
+- **Four feeds are switched off.** Their old stories stay on the site. To bring
   one back, set `is_active` to true.
   - The Herald Zimbabwe and Sudan Tribune answered 403, and NewZimbabwe closed the
     connection. Their feeds are live when read from elsewhere, so they appear to
     block GitHub's servers. Ask the publishers to allow the job.
   - The Reporter Ethiopia answered 520.
-  - Daily Monitor Uganda gave 404 since 30 November. The Citizen and Mwananchi,
-    from the same publisher, came back once their addresses named a section, so
-    `https://www.monitor.co.ug/uganda/rss.xml` is worth trying. It is untested.
 - **Leave alone.** Connectionivoirienne often answers 429 (too many requests) but
   still gets through on most days. Daily Nation fails now and then.
 
