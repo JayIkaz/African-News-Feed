@@ -108,6 +108,7 @@ The last one holds the number of inline `style={{ ... }}` uses to a budget. [`st
 
 - [`docs/release-standard.md`](docs/release-standard.md): version numbers, the changelog, checks and releases. What each version changed is in [`CHANGELOG.md`](CHANGELOG.md).
 - [`docs/open-items.md`](docs/open-items.md): known gaps and deferred work.
+- Failure alerts: `/api/health` reports what the site depends on. The monitor in the AI-Watch repository reads it every 10 minutes and emails the owner ([`docs/monitoring.md`](https://github.com/JayIkaz/AI-Watch/blob/master/docs/monitoring.md) there).
 - [`artifacts/african-news/docs/styling.md`](artifacts/african-news/docs/styling.md): how to style the website.
 - [`artifacts/african-news/docs/news-feed-design-spec.md`](artifacts/african-news/docs/news-feed-design-spec.md) and [`spec-deltas.md`](artifacts/african-news/docs/spec-deltas.md): the visual design spec and where the build departs from it.
 - [`artifacts/african-news/docs/brand/README.md`](artifacts/african-news/docs/brand/README.md): the logo and brand assets.
