@@ -8,6 +8,13 @@ The Resend account has one webhook for all its domains. Mail to `brief@aukizan.c
 the address of our other site, therefore arrives here too and is forwarded from
 `Aukizan inbox <brief@aukizan.com>`. Turning this webhook off stops both.
 
+`support@aukizan.com` is different. It takes support messages and privacy requests
+for the owner's sites, PRD-Tool included, so its mail is not copied. The personal
+inbox gets a notice that a message arrived, with no sender, subject or text, and
+the message is read and answered in the Resend inbox. The addresses treated this
+way are in `NOTICE_ONLY` in `src/lib/inboundForward.ts`. A message sent to one of
+them and to another of our addresses is announced, not copied.
+
 ## How it works
 
 1. Resend receives a message and sends an `email.received` event to the webhook.

@@ -7,6 +7,7 @@ import {
   inboundConfig,
   isOwnAddress,
   mailboxOf,
+  noticeOnlyAddress,
   senderFor,
   type InboundConfig,
   type MailClient,
@@ -194,6 +195,39 @@ describe("forwardReceivedEmail", () => {
     await forwardReceivedEmail(client, config, event({ to: ["brief@aukizan.com"] }));
     assert.equal(sent[0].payload.from, "Aukizan inbox <brief@aukizan.com>");
     assert.equal(sent[0].payload.replyTo, "Ada <ada@example.com>");
+  });
+
+  it("announces mail to support@ without reading it or giving any detail", async () => {
+    const { client, sent, calls } = fakeClient({});
+    const to = ["support@aukizan.com"];
+    const out = await forwardReceivedEmail(client, config, event({ to, received_for: to, subject: "Delete my account" }));
+    assert.deepEqual(out, { status: "notified", id: "out_1" });
+    assert.equal(calls.get, 0);
+    assert.equal(sent.length, 1);
+    const p = sent[0].payload;
+    assert.equal(p.from, "Aukizan inbox <support@aukizan.com>");
+    assert.deepEqual(p.to, ["owner@gmail.com"]);
+    assert.equal(p.subject, "New message in support@aukizan.com");
+    assert.equal(p.replyTo, undefined);
+    assert.doesNotMatch(JSON.stringify(p), /ada|Delete my account|Plain body/i);
+    assert.equal(sent[0].options?.idempotencyKey, "inbound-notice-em_1");
+  });
+
+  it("announces mail that reached support@ by Cc, Bcc or a +tag", async () => {
+    assert.equal(noticeOnlyAddress(["Support <Support+x@Aukizan.com>"]), "support@aukizan.com");
+    assert.equal(noticeOnlyAddress(["brief@aukizan.com", "support@example.com"]), undefined);
+    for (const over of [
+      { to: ["ada@example.com"], cc: ["support@aukizan.com"], received_for: [] },
+      { to: ["ada@example.com"], received_for: ["support@aukizan.com"] },
+    ]) {
+      const { client } = fakeClient({});
+      assert.equal((await forwardReceivedEmail(client, config, event(over))).status, "notified");
+    }
+  });
+
+  it("throws when the notice cannot be sent, so the event is retried", async () => {
+    const { client } = fakeClient({ sendResults: [{ statusCode: 503, message: "down" }] });
+    await assert.rejects(forwardReceivedEmail(client, config, event({ to: ["support@aukizan.com"] })), /503: down/);
   });
 
   it("does not forward Aukizan's own mail", async () => {
