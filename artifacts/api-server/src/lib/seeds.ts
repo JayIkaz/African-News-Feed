@@ -40,12 +40,12 @@ export const SOURCES = [
   // Ethiopia — addisstandard.com is WAF-blocked; The Reporter instead.
   { name: "The Reporter Ethiopia", country: "Ethiopia", homepage: "https://www.thereporterethiopia.com", rssUrl: "https://www.thereporterethiopia.com/feed/" },
   { name: "Ethiopian Monitor", country: "Ethiopia", homepage: "https://ethiopianmonitor.com", rssUrl: "https://ethiopianmonitor.com/feed/" },
-  // Tanzania — Nation Media sites now serve rss.xml at the site root.
-  { name: "The Citizen Tanzania", country: "Tanzania", homepage: "https://www.thecitizen.co.tz", rssUrl: "https://www.thecitizen.co.tz/rss.xml" },
-  { name: "Mwananchi", country: "Tanzania", homepage: "https://www.mwananchi.co.tz", rssUrl: "https://www.mwananchi.co.tz/rss.xml" },
+  // Tanzania — Nation Media sites serve rss.xml under a section, not at the root.
+  { name: "The Citizen Tanzania", country: "Tanzania", homepage: "https://www.thecitizen.co.tz", rssUrl: "https://www.thecitizen.co.tz/tanzania/rss.xml" },
+  { name: "Mwananchi", country: "Tanzania", homepage: "https://www.mwananchi.co.tz", rssUrl: "https://www.mwananchi.co.tz/mw/rss.xml" },
   // Uganda — newvision.co.ug has no fetchable feed; Nile Post instead.
   { name: "Nile Post", country: "Uganda", homepage: "https://nilepost.co.ug", rssUrl: "https://nilepost.co.ug/feed" },
-  { name: "Daily Monitor Uganda", country: "Uganda", homepage: "https://www.monitor.co.ug", rssUrl: "https://www.monitor.co.ug/rss.xml" },
+  { name: "Daily Monitor Uganda", country: "Uganda", homepage: "https://www.monitor.co.ug", rssUrl: "https://www.monitor.co.ug/uganda/rss.xml" },
   // Algeria — aps.dz has no working feed; Echorouk EN instead.
   { name: "Echorouk Online", country: "Algeria", homepage: "https://www.echoroukonline.com", rssUrl: "https://www.echoroukonline.com/feed" },
   // Zimbabwe — Herald moved to heraldonline.co.zw; newsday.co.zw feed is gone.

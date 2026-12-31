@@ -40,21 +40,21 @@ ships. Last reviewed 2026-12-30.
   Over the limit, Supabase can refuse requests to both apps.
 
 ## Publisher feeds
-The live `sources` table was changed by hand on 30 December 2026, after checking
-the ingestion logs from 17 December. `seeds.ts` only fills an empty database.
-- **Confirm three new addresses.** Garowe Online moved to `/feed/en`. The Citizen
-  Tanzania and Mwananchi had given 404 since 1 December and now use
-  `/service/rss/tanzania/2486554/feed.rss` and `/service/rss/mw/2733734/feed.rss`,
-  taken from a feed directory. Check that the job reads all three.
-- **Five feeds are switched off.** Their old stories stay on the site. To bring
+The live `sources` table was changed by hand on 30 and 31 December 2026, after
+checking the ingestion logs from 17 December. `seeds.ts` only fills an empty
+database. Garowe Online now uses `/feed/en`, The Citizen Tanzania
+`/tanzania/rss.xml` and Mwananchi `/mw/rss.xml`. The job read all three by
+31 December.
+- **Confirm Daily Monitor Uganda.** It gave 404 from 30 November. The Citizen and
+  Mwananchi, from the same publisher, came back once their addresses named a
+  section, so it was switched back on with `/uganda/rss.xml` on 31 December.
+  Check that the job reads it, and switch it off if not.
+- **Four feeds are switched off.** Their old stories stay on the site. To bring
   one back, set `is_active` to true.
   - The Herald Zimbabwe and Sudan Tribune answered 403, and NewZimbabwe closed the
     connection. Their feeds are live when read from elsewhere, so they appear to
     block GitHub's servers. Ask the publishers to allow the job.
   - The Reporter Ethiopia answered 520.
-  - Daily Monitor Uganda gave 404 since 30 November. Only its business section has
-    a known new address (`/service/rss/uganda/1448284/feed.rss`), and a feed
-    directory reports that one failing since 20 December.
 - **Leave alone.** Connectionivoirienne often answers 429 (too many requests) but
   still gets through on most days. Daily Nation fails now and then.
 
