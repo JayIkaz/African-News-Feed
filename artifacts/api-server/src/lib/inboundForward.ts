@@ -22,6 +22,11 @@ const SITES: Site[] = [
   { domain: "aukizan.com", senderName: () => "Aukizan inbox" },
 ];
 
+// Addresses whose mail is announced but not copied. support@ takes privacy
+// requests, so what people write stays in the Resend inbox and only a notice
+// that something arrived goes to the personal inbox.
+const NOTICE_ONLY = ["support@aukizan.com"];
+
 // Copies are sent from the domain the message was sent to. Both are verified in
 // Resend. Copies cannot loop: they go to a personal inbox (see inboundConfig),
 // and mail from our own domains is never forwarded. The visitor's own address
@@ -103,6 +108,7 @@ export interface MailClient {
 
 export type ForwardOutcome =
   | { status: "ignored"; reason: string }
+  | { status: "notified"; id: string }
   | { status: "forwarded"; id: string; attachments: "none" | "attached" | "listed" };
 
 function escapeHtml(value: string): string {
@@ -134,6 +140,34 @@ export function senderFor(recipients: string[]): string {
   return `${site.senderName(mailbox)} <${mailbox}@${site.domain}>`;
 }
 
+// The notice-only address among the recipients, if there is one. A "+tag" is
+// ignored.
+export function noticeOnlyAddress(recipients: string[]): string | undefined {
+  const plain = recipients.map((r) => addressOf(r).replace(/\+[^@]*(?=@)/, ""));
+  return NOTICE_ONLY.find((address) => plain.includes(address));
+}
+
+// Says that a message arrived and nothing about it: no sender, subject or text.
+async function sendNotice(client: MailClient, config: InboundConfig, emailId: string, address: string): Promise<ForwardOutcome> {
+  const sent = await client.emails.send(
+    {
+      from: config.from ?? senderFor([address]),
+      to: config.forwardTo,
+      subject: `New message in ${address}`,
+      text: [
+        `A new message has arrived in ${address}. Read and answer it in Resend, under Inboxes: https://resend.com`,
+        "It may be a privacy request, which normally has to be answered within one month.",
+        "The message is not copied here, to keep the sender's details out of this mailbox. Replying to this notice does not reach them.",
+      ].join("\n\n"),
+    },
+    { idempotencyKey: `inbound-notice-${emailId}` },
+  );
+  if (sent.error || !sent.data) {
+    throw new Error(`could not send the notice for ${emailId} (${describeFailure(sent.error)})`);
+  }
+  return { status: "notified", id: sent.data.id };
+}
+
 function describeFailure(error: { message?: string; statusCode?: number | null } | null): string {
   const status = error?.statusCode ?? "no status";
   const hint =
@@ -152,7 +186,8 @@ function isRefusal(error: { statusCode?: number | null } | null): boolean {
   return code >= 400 && code < 500 && code !== 429;
 }
 
-// Forwards one received email. Throws when it could not be forwarded, so the
+// Forwards one received email, or announces it if it was sent to a notice-only
+// address. Throws when it could not be forwarded, so the
 // caller can answer 5xx and have Resend deliver the event again.
 export async function forwardReceivedEmail(
   client: MailClient,
@@ -164,6 +199,10 @@ export async function forwardReceivedEmail(
   if (isOwnAddress(event.data.from)) {
     return { status: "ignored", reason: "sent from our own domain" };
   }
+
+  const { to: sentTo, cc: copiedTo, received_for: receivedFor } = event.data;
+  const noticeFor = noticeOnlyAddress([...sentTo, ...(copiedTo ?? []), ...(receivedFor ?? [])]);
+  if (noticeFor) return sendNotice(client, config, emailId, noticeFor);
 
   const received = await client.emails.receiving.get(emailId);
   if (received.error || !received.data) {
