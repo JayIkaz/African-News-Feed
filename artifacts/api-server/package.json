@@ -8,12 +8,14 @@
     "build": "tsx ./build.ts",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "ingest": "tsx ./src/ingest.ts",
+    "archive": "tsx ./src/archive.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
+    "age-encryption": "0.4.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2",
     "drizzle-orm": "catalog:",

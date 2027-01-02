@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { Resend, type Domain } from "resend";
 import { inboundConfig } from "./inboundForward";
 import { emailConfig } from "./newsletter";
+import { archiveCutoff, REMOVE_ARCHIVED_STORIES } from "./retention";
 
 // Read by the monitor in the AI-Watch repository, which emails the owner when a
 // check fails (docs/monitoring.md there). This is public, so a problem says what
@@ -46,6 +47,15 @@ async function storage(): Promise<Result> {
   return Number(row.mb) >= DATABASE_LIMIT_MB
     ? { problem: "The database is close to Supabase's free limit, which it shares with AI-Watch. Above the limit, both sites can stop." }
     : undefined;
+}
+
+// A story can stay a week past the cut-off while its week completes, and another
+// until the next Sunday run. Three weeks means at least one run was missed.
+async function archive(): Promise<Result> {
+  if (!REMOVE_ARCHIVED_STORIES) return undefined;
+  const overdue = new Date(archiveCutoff(new Date()).getTime() - 21 * 24 * HOUR).toISOString();
+  const row = await first(sql`select exists(select 1 from articles where published_date < ${overdue}::timestamp) as late`);
+  return row.late ? { problem: "Old stories are not being archived. Check the Archive workflow in GitHub Actions." } : undefined;
 }
 
 export interface EmailAccount {
@@ -127,7 +137,7 @@ export async function healthReport(): Promise<Check[]> {
   });
   // Without the database the other checks would only repeat the same fault.
   const rest = database.ok
-    ? [await run("collection", collection), await run("publishers", publishers), await run("storage", storage)]
+    ? [await run("collection", collection), await run("publishers", publishers), await run("storage", storage), await run("archive", archive)]
     : [];
   return [database, ...rest, ...(await services)];
 }

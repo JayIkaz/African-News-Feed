@@ -126,7 +126,8 @@ export default function ArticleDetail() {
         <div className="an-article-missing">
           <Inbox size={40} strokeWidth={1.5} aria-hidden="true" />
           <h1>Article Not Found</h1>
-          <p>We couldn't find the article you were looking for.</p>
+          <p>We couldn't find this story. Stories can be removed once they are six months old. Try searching for the headline, or look for it on the publisher's own site.</p>
+          <Link href="/search" className="an-article-missing-link">Search stories</Link>
           <Link href="/" className="an-article-missing-link">Return to Home</Link>
         </div>
       </AppLayout>

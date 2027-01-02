@@ -1,7 +1,7 @@
 # Open items
 
 Known gaps and deferred work. Remove an item when the release that closes it
-ships. Last reviewed 2026-12-30.
+ships. Last reviewed 2027-01-02.
 
 ## Ingestion schedule
 - **Start ingestion from Vercel Cron.** The workflow asks for a run every 15
@@ -32,12 +32,14 @@ ships. Last reviewed 2026-12-30.
   an estimate: check the daily figures since 28 December on the Usage page in
   Supabase before 27 January. If they are still near the limit, look at crawler
   traffic next.
-- **Database size will pass the free 500 MB.** The limit covers every project in
-  the organisation added together. On 30 December this database was 284 MB and
-  AI-Watch's 38 MB. About 42,000 stories a month add roughly 45 MB, and the
-  search index in 1.1.1 added 56 MB, so the limit is between two and three months
-  away. Either delete old stories or pay for the plan.
-  Over the limit, Supabase can refuse requests to both apps.
+- **Turn on removal of archived stories.** The free 500 MB covers every project in
+  the organisation added together. On 2 January 2027 this database was 343 MB and
+  AI-Watch's 38 MB, growing by about 45 to 60 MB a month, so it fills around March.
+  Over the limit, Supabase can refuse requests to both apps. The weekly archive job
+  (`docs/story-archive.md`) copies old stories but does not remove them yet. The
+  owner sets up the keys, opens one file to prove it can be read, then approves the
+  change. Six months of stories fits while fewer than about 55,000 arrive a month.
+  December brought 34,000. Collecting more often may raise that.
 
 ## Publisher feeds
 The live `sources` table was changed by hand on 30 and 31 December 2026, after
@@ -46,7 +48,7 @@ database. Garowe Online now uses `/feed/en`, The Citizen Tanzania
 `/tanzania/rss.xml`, Mwananchi `/mw/rss.xml` and Daily Monitor Uganda
 `/uganda/rss.xml`. The job read all four on 31 December. The last three share a
 publisher, whose feed addresses must name a section.
-- **Four feeds are switched off.** Their old stories stay on the site. To bring
+- **Four feeds are switched off.** Their stories stay on the site until they are archived. To bring
   one back, set `is_active` to true.
   - The Herald Zimbabwe and Sudan Tribune answered 403, and NewZimbabwe closed the
     connection. Their feeds are live when read from elsewhere, so they appear to
