@@ -4,6 +4,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { detectLanguage } from "./detectLanguage";
 import { cleanSummary } from "./cleanSummary";
 import { clockOffsetMinutes, resolvePublishedDate } from "./publishedDate";
+import { archiveCutoff } from "./retention";
 
 interface RssItem {
   title?: string;
@@ -372,9 +373,11 @@ export async function ingestSource(source: typeof sourcesTable.$inferSelect): Pr
     const items = await parseRss(source.rssUrl);
     const fetchedAt = new Date();
     const clockOffset = clockOffsetMinutes(source);
+    const cutoff = archiveCutoff(fetchedAt);
     let inserted = 0;
     let added = 0;
     let capped = 0;
+    let tooOld = 0;
     let failed = 0;
     let firstFailure: unknown;
 
@@ -402,6 +405,12 @@ export async function ingestSource(source: typeof sourcesTable.$inferSelect): Pr
       const resolved = resolvePublishedDate(item.pubDate, fetchedAt, clockOffset);
       if (resolved.capped) capped++;
       const publishedDate = resolved.date;
+      // Slow feeds still list stories the archive job has taken off the site.
+      // Saving them would put them back.
+      if (publishedDate < cutoff) {
+        tooOld++;
+        continue;
+      }
 
       let imageUrl: string | null = item.imageUrl ?? null;
 
@@ -466,6 +475,9 @@ export async function ingestSource(source: typeof sourcesTable.$inferSelect): Pr
 
     if (capped > 0) {
       console.warn(`[ingestion] ${source.name}: ${capped} item(s) dated after the fetch, set to the fetch time`);
+    }
+    if (tooOld > 0) {
+      console.log(`[ingestion] ${source.name}: ${tooOld} item(s) skipped, more than six months old`);
     }
     if (failed > 0) {
       console.error(`[ingestion] ${source.name}: ${failed} item(s) could not be saved, first error:`, firstFailure);

@@ -7,6 +7,15 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2027-01-02
+
+### Changed
+- A link to a story that is no longer on the site opens a page that says stories
+  can be removed once they are six months old, with a link to search. No stories
+  have been removed yet.
+- Stories already more than six months old when a publisher's feed is read are
+  not added.
+
 ## [1.1.2] - 2026-12-30
 
 ### Fixed
@@ -93,7 +102,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.0.5...v1.1.0

@@ -1,0 +1,44 @@
+# Copies stories more than six months old into encrypted files, a folder per
+# publisher. Whether it also removes them from the site is set in
+# artifacts/api-server/src/lib/retention.ts. Setup: docs/story-archive.md.
+name: Archive
+
+on:
+  schedule:
+    - cron: "41 4 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: anf-archive
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Archive old stories
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ARCHIVE_STORAGE_KEY: ${{ secrets.ARCHIVE_STORAGE_KEY }}
+          ARCHIVE_PUBLIC_KEY: ${{ vars.ARCHIVE_PUBLIC_KEY }}
+          ARCHIVE_PROJECT_URL: https://pqdpconhzzszppwwkyga.supabase.co
+        run: pnpm --filter @workspace/api-server run archive
