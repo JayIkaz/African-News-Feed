@@ -1,21 +1,27 @@
 # Search engines that send readers here are welcome, uncapped.
 # Each of these matches its own block and ignores the wildcard rules below,
 # so the Crawl-delay at the foot of this file does not apply to them.
+# /go/ holds advert links, which are not pages.
 
 User-agent: Googlebot
 Allow: /
+Disallow: /go/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /go/
 
 User-agent: DuckDuckBot
 Allow: /
+Disallow: /go/
 
 User-agent: Applebot
 Allow: /
+Disallow: /go/
 
 User-agent: YandexBot
 Allow: /
+Disallow: /go/
 
 # Social and messaging link previews. These fetch a page once when someone
 # shares it, and vercel.json routes them to the server-rendered /api/share
@@ -122,6 +128,7 @@ Disallow: /
 
 User-agent: *
 Allow: /
+Disallow: /go/
 Crawl-delay: 10
 
 Sitemap: https://www.africannewsfeed.news/sitemap.xml

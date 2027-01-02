@@ -1,3 +1,5 @@
+import { AD_LINKS, type AdId } from "@workspace/ads";
+
 // Advertising on the site. Two slots exist:
 //   rail   300 x 250, the top of the right-hand column, level with the first
 //          headline on the home page
@@ -6,8 +8,9 @@
 //
 // The inline slot with no creative renders nothing. The rail slot with no
 // creative shows a 300 x 250 panel saying the space is available, linked to
-// the Advertise page, so the column is held open. Add a creative here when an
-// ad is sold; it replaces the panel at the same size. These are direct-sold images: they
+// the Advertise page, so the column is held open. When an ad is sold, give it an
+// id and an address in lib/ads/src/index.ts and add a creative here; it
+// replaces the panel at the same size. These are direct-sold images: they
 // set no cookies and load no third-party script. Before any ad network goes
 // in, the Privacy page needs an Advertising section and the site needs a
 // consent banner (see the note at the top of src/pages/Privacy.tsx).
@@ -27,10 +30,12 @@ export interface AdCreative {
   alt: string;
 }
 
-const HORIZON_URL = "https://horizontuitionredbridge.co.uk/contact/";
-const HORIZON_UTM = "utm_source=africannewsfeed&utm_medium=display&utm_campaign=horizon-trial";
-const AUKIZAN_URL = "https://aukizan.com/";
-const AUKIZAN_UTM = "utm_source=africannewsfeed&utm_medium=house&utm_campaign=cross-promo";
+// Where an advert links. On the site that is /go/<id>, which the API counts
+// before sending the reader on (artifacts/api-server/src/routes/go.ts). In
+// development it is the advertiser's own address, so test clicks are not counted.
+function adHref(id: AdId): string {
+  return import.meta.env.DEV ? AD_LINKS[id] : `/go/${id}`;
+}
 
 const CREATIVES: Partial<Record<AdSlotId, AdCreative[]>> = {
   // Trial placement for Horizon Tuition Redbridge. Delete the whole rail entry
@@ -38,12 +43,12 @@ const CREATIVES: Partial<Record<AdSlotId, AdCreative[]>> = {
   rail: [
     {
       image: "/ads/horizon-rail-b.png",
-      href: `${HORIZON_URL}?${HORIZON_UTM}&utm_content=logo`,
+      href: adHref("horizon-logo"),
       alt: "Horizon Tuition Redbridge: first two sessions free for Maths, English and Science tuition, ages 6 to 16",
     },
     {
       image: "/ads/horizon-rail.png",
-      href: `${HORIZON_URL}?${HORIZON_UTM}&utm_content=offer`,
+      href: adHref("horizon-offer"),
       alt: "Horizon Tuition Redbridge: small group Maths, English and Science tuition in Barkingside, first two sessions free",
     },
   ],
@@ -52,13 +57,13 @@ const CREATIVES: Partial<Record<AdSlotId, AdCreative[]>> = {
     {
       image: "/ads/aukizan-inline-b.png",
       mobileImage: "/ads/aukizan-inline-b-mobile.png",
-      href: `${AUKIZAN_URL}?${AUKIZAN_UTM}&utm_content=logo`,
+      href: adHref("aukizan-logo"),
       alt: "Aukizan: AI signal, ranked by credibility",
     },
     {
       image: "/ads/aukizan-inline.png",
       mobileImage: "/ads/aukizan-inline-mobile.png",
-      href: `${AUKIZAN_URL}?${AUKIZAN_UTM}&utm_content=headline`,
+      href: adHref("aukizan-headline"),
       alt: "Aukizan: AI signal, ranked by credibility",
     },
   ],

@@ -65,6 +65,15 @@ publisher, whose feed addresses must name a section.
   on the Free plan, which allows two; a free database elsewhere or Supabase Pro
   would do it.
 
+## Advert figures
+- **Advert views are not counted.** An advertiser can be told clicks, and page
+  views for the site, but not how many people saw an advert. The ICO's guidance
+  on storage and access technologies says measuring whether someone viewed or
+  clicked an advert needs consent when it stores or reads information on their
+  device. Clicks are therefore counted on the server, from the link itself, with
+  nothing stored on or read from the device. Counting views would need a script
+  and a consent banner.
+
 ## Security
 - **Orval output.** Orval moved from 8.5 to 8.22 in 1.0.1 without
   regenerating the client and schemas. The next `codegen` run will change

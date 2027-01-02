@@ -4,9 +4,9 @@ import { usePageMeta } from "@/lib/usePageMeta";
 import { useSiteCounts } from "@/lib/useSiteCounts";
 import { ADVERTISE_EMAIL } from "@/lib/site";
 
-// Every figure on this page is read from the API. Audience size, reader
-// demographics and read times are not here because the site does not measure
-// them. If analytics are added later, quote them only with their source.
+// Every figure on this page is read from the API. Page views (Vercel Web
+// Analytics) and advert clicks (the ad_clicks table) have been counted since
+// 1.3.0; if they are ever quoted here, say where they come from and the period.
 export default function Advertise() {
   usePageMeta({
     title: "Advertise | African News Feed",
@@ -52,7 +52,7 @@ export default function Advertise() {
 
         <h2>What we can tell you</h2>
         <p>
-          This page quotes only figures the site counts for itself. We do not publish audience size or reader demographics. Write to us and we will tell you what we can measure at the time you ask.
+          We count visits to the site and the clicks each advert receives, as daily totals. Write to us for the current figures. We do not know who our readers are, so we cannot offer age, income or similar details, and we cannot say how many people saw a particular advert.
         </p>
 
         <h2>Get in touch</h2>

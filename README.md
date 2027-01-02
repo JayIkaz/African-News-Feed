@@ -23,6 +23,7 @@ This is a pnpm workspace.
 | `artifacts/african-news` | The website. React 19, Vite, Tailwind CSS 4, wouter and TanStack Query. |
 | `artifacts/api-server` | The Express 5 API and the ingestion job. |
 | `lib/db` | Drizzle schema and database connection. |
+| `lib/ads` | The adverts' ids and the addresses they lead to, used by the website and the API. |
 | `lib/api-spec` | The OpenAPI spec, and the Orval config that generates `lib/api-zod` and `lib/api-client-react`. |
 | `scripts` | The publisher seed script, the repository checks and their tests. |
 
@@ -33,6 +34,18 @@ The website and the API are two Vercel projects. The API runs as a serverless fu
 Ingestion does not run on Vercel. The workflow `.github/workflows/ingest.yml` runs `pnpm --filter @workspace/api-server run ingest` on a 15-minute cron and on manual dispatch, and needs a `DATABASE_URL` repository secret. A scheduled run stops at once if any publisher was fetched in the last 25 minutes. GitHub does not guarantee when scheduled runs start, so the real cadence is lower than the cron suggests; the comments in the workflow record what was measured.
 
 Stories more than six months old are copied into encrypted files every Sunday by `.github/workflows/archive.yml`. [`docs/story-archive.md`](docs/story-archive.md) covers its setup, how to open a file and how to put stories back.
+
+## Readers and advert clicks
+
+Visits are counted by Vercel Web Analytics, without cookies. See the Analytics tab of the website's Vercel project. Only the page's path is sent, never its query.
+
+Adverts link to `/go/<id>`, which the website passes to the API. The API adds one to that advert's row for the day (UTC) in `ad_clicks` and redirects to the address in `lib/ads`. Known crawlers and prefetches are left out; a program posing as a browser, or one person clicking repeatedly, is counted. To read the last 30 days, in the Supabase SQL editor:
+
+```sql
+select ad_id, sum(clicks) as clicks from ad_clicks where day > current_date - 30 group by ad_id order by ad_id;
+```
+
+Clicks made on a preview deployment count, because previews use the live API and database.
 
 ## Running it locally
 

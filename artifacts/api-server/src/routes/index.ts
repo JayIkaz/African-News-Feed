@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { addAdClick } from "../lib/adClicks";
+import { createGoRouter } from "./go";
 import healthRouter from "./health";
 import articlesRouter from "./articles";
 import searchRouter from "./search";
@@ -36,6 +38,7 @@ router.use("/categories", CATALOGUE_CACHE, categoriesRouter);
 router.use("/ingestion", LIST_CACHE, ingestionRouter);
 router.use("/newsletter", newsletterRouter);
 router.use("/sitemap.xml", sitemapRouter);
+router.use("/go", createGoRouter(addAdClick));
 router.use("/share", shareRouter);
 
 export default router;

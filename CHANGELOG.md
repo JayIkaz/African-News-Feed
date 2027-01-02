@@ -7,6 +7,17 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.3.0] - 2027-01-02
+
+### Added
+- The site counts visits, without cookies. The Privacy page says what is
+  recorded and has a button to stop your visits being counted.
+- Clicks on each advert are counted as a daily total. Nothing about the person
+  who clicked is stored.
+
+### Changed
+- The Privacy and Advertise pages describe what is now counted.
+
 ## [1.2.0] - 2027-01-02
 
 ### Changed
@@ -102,7 +113,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.0...v1.1.1

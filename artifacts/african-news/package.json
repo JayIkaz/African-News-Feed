@@ -39,6 +39,8 @@
     "@radix-ui/react-toggle-group": "^1.2.8",
     "@radix-ui/react-tooltip": "^1.5.3",
     "@tanstack/react-query": "catalog:",
+    "@vercel/analytics": "^2.0.1",
+    "@workspace/ads": "workspace:*",
     "@workspace/api-client-react": "workspace:*",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
