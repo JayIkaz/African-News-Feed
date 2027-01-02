@@ -16,6 +16,9 @@
   },
   "references": [
     {
+      "path": "../../lib/ads"
+    },
+    {
       "path": "../../lib/api-client-react"
     }
   ]

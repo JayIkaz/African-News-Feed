@@ -1,6 +1,7 @@
 import { Switch, Route, Redirect, Router as WouterRouter, useParams, useSearch } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
+import { SiteAnalytics } from "@/components/common/SiteAnalytics";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 // Pages
@@ -119,6 +120,7 @@ function App() {
           <Router />
         </WouterRouter>
         <Toaster />
+        <SiteAnalytics />
       </TooltipProvider>
     </QueryClientProvider>
   );
