@@ -97,3 +97,10 @@ export function publicKeyProblem(key: string): string | undefined {
     return "ARCHIVE_PUBLIC_KEY is not a valid age public key. It should start with age1";
   }
 }
+
+// Why stories locked with this key must not be removed, or undefined when the
+// owner has shown that they can open its files.
+export function unprovenKeyProblem(key: string, provenSha256: string): string | undefined {
+  if (createHash("sha256").update(key).digest("hex") === provenSha256) return undefined;
+  return "ARCHIVE_PUBLIC_KEY is not the key whose files the owner has opened, so nothing was copied or removed. See \"Changing the key\" in docs/story-archive.md";
+}

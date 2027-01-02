@@ -7,6 +7,12 @@ are generated from this file.
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-02
+
+### Removed
+- Stories more than six months old leave the site. Each is first stored in a
+  private encrypted archive.
+
 ## [1.3.0] - 2027-01-02
 
 ### Added
@@ -113,7 +119,8 @@ are generated from this file.
 - Releases are numbered from here on. Earlier changes are in the merged pull
   requests (#1 to #34).
 
-[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/JayIkaz/African-News-Feed/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/JayIkaz/African-News-Feed/compare/v1.1.1...v1.1.2

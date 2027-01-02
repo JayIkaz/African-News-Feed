@@ -1,12 +1,13 @@
 # Story archive
 
-Stories more than six months old are copied every Sunday into encrypted files in
+Every Sunday, stories more than six months old are moved into encrypted files in
 a private Supabase storage bucket, `news-archive`, in a folder per publisher.
 This keeps the database inside the free 500 MB it shares with AI-Watch.
 
-**Removing stories from the site is switched off.** The job only makes copies
-until `REMOVE_ARCHIVED_STORIES` in `artifacts/api-server/src/lib/retention.ts` is
-set to `true`, which needs the owner's approval of a file they have opened.
+**Archived stories are removed from the site.** The owner approved this on
+2 January 2027, after opening an archived file. To go back to making copies only,
+set `REMOVE_ARCHIVED_STORIES` in `artifacts/api-server/src/lib/retention.ts` to
+`false`.
 
 ## Folders
 
@@ -64,6 +65,20 @@ Unzip `stories.jsonl.gz` (double-click on a Mac, 7-Zip on Windows) and open it i
 a text editor. An index file works the same way; name the output `index.csv.gz`
 and open it in a spreadsheet.
 
+## Changing the key
+
+The job removes stories only when `ARCHIVE_PUBLIC_KEY` is a key whose files the
+owner has opened. Its fingerprint is `PROVEN_KEY_SHA256` in `retention.ts`. With
+any other key the job stops before doing anything.
+
+1. Make a new pair and save it as in the setup steps. Keep the old key file too:
+   it is the only way to open the files already stored.
+2. Set `REMOVE_ARCHIVED_STORIES` to `false`, replace `ARCHIVE_PUBLIC_KEY` in
+   GitHub, and run the job once there are new stories to archive.
+3. Open one of the new files.
+4. Set `PROVEN_KEY_SHA256` to the SHA-256 of the new public key, with no line
+   break at the end, and `REMOVE_ARCHIVED_STORIES` back to `true`.
+
 ## Putting stories back
 
 Decrypt and unzip the files, then, with `psql` connected to the database:
@@ -76,8 +91,8 @@ select (jsonb_populate_record(null::articles, line::jsonb)).* from incoming
 on conflict do nothing;
 ```
 
-The stories keep their old addresses. The next Sunday run archives them again if
-removal is on.
+The stories keep their old addresses. The next Sunday run archives and
+removes them again, so switch removal off first if they should stay.
 
 ## What the job guarantees
 
@@ -88,9 +103,9 @@ removal is on.
   rest stays on the site.
 - The collector skips feed items more than six months old, so a slow feed cannot
   put an archived story back. An item with no date counts as new and can return.
-- Once removal is on, `/api/health` reports stories that are three weeks overdue,
-  and the monitor emails the owner. Before that, a failed run shows only in
-  GitHub.
+- It removes nothing unless the key is one whose files the owner has opened.
+- `/api/health` reports stories that are three weeks overdue, and the monitor
+  emails the owner.
 
 Removing stories does not shrink the database at once. It frees room inside it,
 which new stories then use.
