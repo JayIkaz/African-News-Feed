@@ -32,14 +32,12 @@ ships. Last reviewed 2027-01-02.
   an estimate: check the daily figures since 28 December on the Usage page in
   Supabase before 27 January. If they are still near the limit, look at crawler
   traffic next.
-- **Turn on removal of archived stories.** The free 500 MB covers every project in
-  the organisation added together. On 2 January 2027 this database was 343 MB and
-  AI-Watch's 38 MB, growing by about 45 to 60 MB a month, so it fills around March.
-  Over the limit, Supabase can refuse requests to both apps. The weekly archive job
-  (`docs/story-archive.md`) copies old stories but does not remove them yet. The
-  owner sets up the keys, opens one file to prove it can be read, then approves the
-  change. Six months of stories fits while fewer than about 55,000 arrive a month.
-  December brought 34,000. Collecting more often may raise that.
+- **Watch the number of stories collected.** The free 500 MB covers every project in
+  the organisation added together. On 2 January 2027 this database was 344 MB and
+  AI-Watch's 38 MB. The weekly archive job (`docs/story-archive.md`) keeps six
+  months of stories, which fits while fewer than about 55,000 arrive a month.
+  December brought 34,000. Collecting more often may raise that. Over the limit,
+  Supabase can refuse requests to both apps.
 
 ## Publisher feeds
 The live `sources` table was changed by hand on 30 and 31 December 2026, after

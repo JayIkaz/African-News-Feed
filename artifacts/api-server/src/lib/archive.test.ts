@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { Decrypter, generateIdentity, identityToRecipient } from "age-encryption";
 import { archiveStories, type ArchiveOptions } from "./archive";
-import { lock, publicKeyProblem, publisherFolders, weekFiles, type ArchiveRow } from "./archiveFiles";
+import { lock, publicKeyProblem, publisherFolders, unprovenKeyProblem, weekFiles, type ArchiveRow } from "./archiveFiles";
 import { ArchiveStorage, storageKeyProblem } from "./archiveStorage";
 import { archiveCutoff } from "./retention";
 
@@ -23,6 +24,14 @@ describe("publisherFolders", () => {
   it("names folders after publishers and keeps clashes apart", () => {
     const folders = publisherFolders([{ id: 9, name: "The Nation" }, { id: 3, name: "The Nation!" }, { id: 4, name: "AIP Côte d'Ivoire" }, { id: 5, name: "Index" }]);
     assert.deepEqual([3, 9, 4, 5].map((id) => folders.get(id)), ["the-nation", "the-nation-9", "aip-cote-d-ivoire", "index-5"]);
+  });
+});
+
+describe("unprovenKeyProblem", () => {
+  it("accepts only the key whose files the owner has opened", () => {
+    const proven = createHash("sha256").update("age1proven").digest("hex");
+    assert.equal(unprovenKeyProblem("age1proven", proven), undefined);
+    assert.match(unprovenKeyProblem("age1other", proven) ?? "", /nothing was copied or removed/);
   });
 });
 

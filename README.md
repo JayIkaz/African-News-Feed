@@ -33,7 +33,7 @@ The website and the API are two Vercel projects. The API runs as a serverless fu
 
 Ingestion does not run on Vercel. The workflow `.github/workflows/ingest.yml` runs `pnpm --filter @workspace/api-server run ingest` on a 15-minute cron and on manual dispatch, and needs a `DATABASE_URL` repository secret. A scheduled run stops at once if any publisher was fetched in the last 25 minutes. GitHub does not guarantee when scheduled runs start, so the real cadence is lower than the cron suggests; the comments in the workflow record what was measured.
 
-Stories more than six months old are copied into encrypted files every Sunday by `.github/workflows/archive.yml`. [`docs/story-archive.md`](docs/story-archive.md) covers its setup, how to open a file and how to put stories back.
+Stories more than six months old are moved off the site into encrypted files every Sunday by `.github/workflows/archive.yml`. [`docs/story-archive.md`](docs/story-archive.md) covers its setup, how to open a file and how to put stories back.
 
 ## Readers and advert clicks
 

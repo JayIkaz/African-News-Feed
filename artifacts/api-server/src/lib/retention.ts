@@ -2,9 +2,14 @@
 // and the health report. See docs/story-archive.md.
 
 // Whether the archive job removes stories from the live database once their
-// files are stored and checked. The owner approves turning this on, by merging
-// the change.
-export const REMOVE_ARCHIVED_STORIES = false;
+// files are stored and checked. The owner approved this on 2 January 2027, after
+// opening an archived file.
+export const REMOVE_ARCHIVED_STORIES = true;
+
+// SHA-256 of the ARCHIVE_PUBLIC_KEY whose files the owner has opened. The job
+// will not remove stories locked with any other key, because nobody has shown
+// that those files can be opened. To change keys, see docs/story-archive.md.
+export const PROVEN_KEY_SHA256 = "5a61e90769f78bc57d151fd10764e6da6e560e0bc79beb6c1554e4e713b1e32d";
 
 const KEEP_MONTHS = 6;
 

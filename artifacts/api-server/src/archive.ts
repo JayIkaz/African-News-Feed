@@ -2,9 +2,9 @@
 // .github/workflows/archive.yml. See docs/story-archive.md.
 import { pool } from "@workspace/db";
 import { archiveStories } from "./lib/archive";
-import { publicKeyProblem } from "./lib/archiveFiles";
+import { publicKeyProblem, unprovenKeyProblem } from "./lib/archiveFiles";
 import { ArchiveStorage, storageKeyProblem } from "./lib/archiveStorage";
-import { REMOVE_ARCHIVED_STORIES } from "./lib/retention";
+import { PROVEN_KEY_SHA256, REMOVE_ARCHIVED_STORIES } from "./lib/retention";
 
 async function main() {
   const publicKey = process.env.ARCHIVE_PUBLIC_KEY?.trim();
@@ -18,7 +18,10 @@ async function main() {
   if (!publicKey || !storageKey || !projectUrl) {
     throw new Error("ARCHIVE_PUBLIC_KEY, ARCHIVE_STORAGE_KEY and ARCHIVE_PROJECT_URL must all be set");
   }
-  const problem = publicKeyProblem(publicKey) ?? storageKeyProblem(storageKey);
+  const problem =
+    publicKeyProblem(publicKey) ??
+    storageKeyProblem(storageKey) ??
+    (REMOVE_ARCHIVED_STORIES ? unprovenKeyProblem(publicKey, PROVEN_KEY_SHA256) : undefined);
   if (problem) throw new Error(problem);
 
   const total = await archiveStories({
