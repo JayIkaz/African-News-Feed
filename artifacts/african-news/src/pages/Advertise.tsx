@@ -6,7 +6,7 @@ import { ADVERTISE_EMAIL } from "@/lib/site";
 
 // Every figure on this page is read from the API. Page views (Vercel Web
 // Analytics) and advert clicks (the ad_clicks table) have been counted since
-// 1.2.0; if they are ever quoted here, say where they come from and the period.
+// 1.3.0; if they are ever quoted here, say where they come from and the period.
 export default function Advertise() {
   usePageMeta({
     title: "Advertise | African News Feed",

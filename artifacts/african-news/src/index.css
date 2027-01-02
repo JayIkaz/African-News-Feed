@@ -1149,6 +1149,10 @@ html {
   color: var(--ink);
 }
 
+.an-article-missing-link + .an-article-missing-link {
+  margin-left: 12px;
+}
+
 /* Stories from the same country and the same section, under the article. */
 .an-related {
   padding: 48px 0 40px;

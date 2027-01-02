@@ -1,4 +1,4 @@
--- To be run by the owner before 1.2.0 is merged. Safe to run twice.
+-- Applied to production by the owner before 1.3.0 was merged. Safe to run twice.
 --
 -- Advert clicks as daily totals: one small row per advert per day (UTC).
 -- Row Level Security with no policies keeps the table closed to everyone

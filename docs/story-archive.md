@@ -1,0 +1,90 @@
+# Story archive
+
+Stories more than six months old are copied every Sunday into encrypted files in
+a private Supabase storage bucket, `news-archive`, in a folder per publisher.
+This keeps the database inside the free 500 MB it shares with AI-Watch.
+
+**Removing stories from the site is switched off.** The job only makes copies
+until `REMOVE_ARCHIVED_STORIES` in `artifacts/api-server/src/lib/retention.ts` is
+set to `true`, which needs the owner's approval of a file they have opened.
+
+## Folders
+
+```
+african-news-feed/daily-nation/2026/2026-week-11-3fa9c1d2.jsonl.gz.age
+african-news-feed/index/2026-week-11-90b1e77a.csv.gz.age
+```
+
+- One file holds one publisher's stories for one week, one story per line, with
+  every database field.
+- The index for a week is a spreadsheet of every story: number, headline,
+  publisher and file.
+- The last eight characters are a fingerprint of the contents, so a file is never
+  replaced by a different one. A copy run can leave two files for one week if a
+  story changed in between. The later one is the current copy.
+
+## Setting it up (owner, once)
+
+1. **Make the key pair on your own computer.** Install age: `brew install age` on
+   a Mac, `winget install --id FiloSottile.age` on Windows. Then run:
+
+   ```
+   age-keygen -o news-archive-key.txt
+   ```
+
+   It prints a public key that starts with `age1`.
+2. **Keep the key file safe.** Put the contents of `news-archive-key.txt` in your
+   password manager, and a second copy somewhere offline. **If both are lost, no
+   one can open the archive.** Never put this file in GitHub, Supabase or a chat.
+3. **Give GitHub the public key.** In the repository: Settings > Secrets and
+   variables > Actions > Variables > New repository variable, named
+   `ARCHIVE_PUBLIC_KEY`. The value is the line that starts with `age1`.
+4. **Let the job save files.** In Supabase, open the african-news-feed project:
+   Settings > API Keys, and create a secret key named `news_archive`. In GitHub,
+   on the Secrets tab of the same page, save it as `ARCHIVE_STORAGE_KEY`.
+5. **Run it.** GitHub > Actions > Archive > Run workflow.
+
+Until steps 3 and 4 are done, the job does nothing and says so in its log.
+
+## Opening a file
+
+Download it in Supabase (Storage > news-archive), then:
+
+```
+age --decrypt -i news-archive-key.txt -o stories.jsonl.gz DOWNLOADED-FILE
+```
+
+Unzip `stories.jsonl.gz` (double-click on a Mac, 7-Zip on Windows) and open it in
+a text editor. An index file works the same way; name the output `index.csv.gz`
+and open it in a spreadsheet.
+
+## Putting stories back
+
+Decrypt and unzip the files, then, with `psql` connected to the database:
+
+```sql
+create temp table incoming (line text);
+\copy incoming from 'stories.jsonl' with (format csv, delimiter E'\x01', quote E'\x02')
+insert into articles
+select (jsonb_populate_record(null::articles, line::jsonb)).* from incoming
+on conflict do nothing;
+```
+
+The stories keep their old addresses. The next Sunday run archives them again if
+removal is on.
+
+## What the job guarantees
+
+- It takes only whole weeks that have passed the cut-off.
+- It downloads each file after uploading it and compares every byte.
+- It removes a week's stories only after all that week's files, index included,
+  have been stored and checked in the same run. Any failure stops the run and the
+  rest stays on the site.
+- The collector skips feed items more than six months old, so a slow feed cannot
+  put an archived story back. An item with no date counts as new and can return.
+- Once removal is on, `/api/health` reports stories that are three weeks overdue,
+  and the monitor emails the owner. Before that, a failed run shows only in
+  GitHub.
+
+Removing stories does not shrink the database at once. It frees room inside it,
+which new stories then use.

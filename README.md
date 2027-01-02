@@ -33,6 +33,8 @@ The website and the API are two Vercel projects. The API runs as a serverless fu
 
 Ingestion does not run on Vercel. The workflow `.github/workflows/ingest.yml` runs `pnpm --filter @workspace/api-server run ingest` on a 15-minute cron and on manual dispatch, and needs a `DATABASE_URL` repository secret. A scheduled run stops at once if any publisher was fetched in the last 25 minutes. GitHub does not guarantee when scheduled runs start, so the real cadence is lower than the cron suggests; the comments in the workflow record what was measured.
 
+Stories more than six months old are copied into encrypted files every Sunday by `.github/workflows/archive.yml`. [`docs/story-archive.md`](docs/story-archive.md) covers its setup, how to open a file and how to put stories back.
+
 ## Readers and advert clicks
 
 Visits are counted by Vercel Web Analytics, without cookies. See the Analytics tab of the website's Vercel project. Only the page's path is sent, never its query.
@@ -99,6 +101,7 @@ To regenerate the API client and schemas after editing `lib/api-spec/openapi.yam
 | `ALLOWED_ORIGINS` | API | Extra CORS origins, comma-separated. The production domains are built in. |
 | `ENABLE_IN_PROCESS_INGESTION` | API | Set to `1` to run an hourly ingestion timer inside a long-lived server. Production uses the GitHub workflow instead. |
 | `INGEST_MIN_INTERVAL_MINUTES` | Ingestion | Skip the run if any publisher was fetched more recently than this. |
+| `ARCHIVE_PUBLIC_KEY`, `ARCHIVE_STORAGE_KEY`, `ARCHIVE_PROJECT_URL` | Story archive | The public key files are locked with, the Supabase secret key that saves them, and the Supabase project address. See [`docs/story-archive.md`](docs/story-archive.md). |
 | `VITE_API_ORIGIN` | Website build | Absolute origin of the API. Leave it unset in development. |
 | `DEV_API_PROXY` | Website dev server | Where Vite proxies `/api`. Defaults to the deployed API. |
 
@@ -120,6 +123,7 @@ The last one holds the number of inline `style={{ ... }}` uses to a budget. [`st
 ## More documentation
 
 - [`docs/release-standard.md`](docs/release-standard.md): version numbers, the changelog, checks and releases. What each version changed is in [`CHANGELOG.md`](CHANGELOG.md).
+- [`docs/story-archive.md`](docs/story-archive.md): the archive of older stories.
 - [`docs/open-items.md`](docs/open-items.md): known gaps and deferred work.
 - Failure alerts: `/api/health` reports what the site depends on. The monitor in the AI-Watch repository reads it every 10 minutes and emails the owner ([`docs/monitoring.md`](https://github.com/JayIkaz/AI-Watch/blob/master/docs/monitoring.md) there).
 - [`artifacts/african-news/docs/styling.md`](artifacts/african-news/docs/styling.md): how to style the website.
