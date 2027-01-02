@@ -3,7 +3,7 @@
 import { pool } from "@workspace/db";
 import { archiveStories } from "./lib/archive";
 import { publicKeyProblem } from "./lib/archiveFiles";
-import { ArchiveStorage } from "./lib/archiveStorage";
+import { ArchiveStorage, storageKeyProblem } from "./lib/archiveStorage";
 import { REMOVE_ARCHIVED_STORIES } from "./lib/retention";
 
 async function main() {
@@ -18,7 +18,7 @@ async function main() {
   if (!publicKey || !storageKey || !projectUrl) {
     throw new Error("ARCHIVE_PUBLIC_KEY, ARCHIVE_STORAGE_KEY and ARCHIVE_PROJECT_URL must all be set");
   }
-  const problem = publicKeyProblem(publicKey);
+  const problem = publicKeyProblem(publicKey) ?? storageKeyProblem(storageKey);
   if (problem) throw new Error(problem);
 
   const total = await archiveStories({

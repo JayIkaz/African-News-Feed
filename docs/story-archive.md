@@ -26,13 +26,15 @@ african-news-feed/index/2026-week-11-90b1e77a.csv.gz.age
 ## Setting it up (owner, once)
 
 1. **Make the key pair on your own computer.** Install age: `brew install age` on
-   a Mac, `winget install --id FiloSottile.age` on Windows. Then run:
+   a Mac (Terminal), `winget install --id FiloSottile.age` on Windows
+   (PowerShell). On Windows, close PowerShell and open it again. Then run:
 
    ```
    age-keygen -o news-archive-key.txt
    ```
 
-   It prints a public key that starts with `age1`.
+   It prints a public key that starts with `age1`, about 2,000 characters long.
+   The file is saved in the folder the window shows, usually your user folder.
 2. **Keep the key file safe.** Put the contents of `news-archive-key.txt` in your
    password manager, and a second copy somewhere offline. **If both are lost, no
    one can open the archive.** Never put this file in GitHub, Supabase or a chat.
@@ -41,14 +43,18 @@ african-news-feed/index/2026-week-11-90b1e77a.csv.gz.age
    `ARCHIVE_PUBLIC_KEY`. The value is the line that starts with `age1`.
 4. **Let the job save files.** In Supabase, open the african-news-feed project:
    Settings > API Keys, and create a secret key named `news_archive`. In GitHub,
-   on the Secrets tab of the same page, save it as `ARCHIVE_STORAGE_KEY`.
-5. **Run it.** GitHub > Actions > Archive > Run workflow.
+   on the Secrets tab of the same page, save it as `ARCHIVE_STORAGE_KEY`. Use
+   Supabase's copy button, and check that what you paste is one line, starts with
+   `sb_secret_` and has nothing before or after it.
+5. **Run it.** GitHub > Actions > Archive > Run workflow. A green tick means it
+   worked. If it fails, the log of "Archive old stories" says what to fix.
 
 Until steps 3 and 4 are done, the job does nothing and says so in its log.
 
 ## Opening a file
 
-Download it in Supabase (Storage > news-archive), then:
+Download it in Supabase (Storage > news-archive) into the folder that holds your
+key file, open Terminal or PowerShell in that folder, then:
 
 ```
 age --decrypt -i news-archive-key.txt -o stories.jsonl.gz DOWNLOADED-FILE
