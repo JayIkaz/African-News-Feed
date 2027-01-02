@@ -4,7 +4,7 @@ import { gunzipSync } from "node:zlib";
 import { Decrypter, generateIdentity, identityToRecipient } from "age-encryption";
 import { archiveStories, type ArchiveOptions } from "./archive";
 import { lock, publicKeyProblem, publisherFolders, weekFiles, type ArchiveRow } from "./archiveFiles";
-import { ArchiveStorage } from "./archiveStorage";
+import { ArchiveStorage, storageKeyProblem } from "./archiveStorage";
 import { archiveCutoff } from "./retention";
 
 const row = (id: number, sourceId: number, title = `Story ${id}`): ArchiveRow => ({
@@ -134,6 +134,35 @@ describe("ArchiveStorage", () => {
       await assert.rejects(storage.store("a", new TextEncoder().encode("sent")), /different/);
       assert.deepEqual(calls, ["POST", "GET", "DELETE"]);
     }));
+  it("sends newer keys in the apikey header only", async () => {
+    const original = globalThis.fetch;
+    const sent: Headers[] = [];
+    globalThis.fetch = async (_url, init) => {
+      sent.push(new Headers(init?.headers));
+      return Response.json({ public: false });
+    };
+    try {
+      await new ArchiveStorage("https://example.test", "sb_secret_abc").prepare();
+      await new ArchiveStorage("https://example.test", "eyJabc.def.ghi").prepare();
+    } finally {
+      globalThis.fetch = original;
+    }
+    assert.deepEqual(sent.map((h) => [h.get("apikey"), h.get("authorization")]), [
+      ["sb_secret_abc", null],
+      ["eyJabc.def.ghi", "Bearer eyJabc.def.ghi"],
+    ]);
+  });
+  it("explains a badly pasted key without repeating it", () => {
+    for (const [key, reason] of [
+      ["sb_secret_ab\ncd", /line break/], ["news_archive\r\nsb_secret_abcd", /line break/],
+      ["sb_secret_ab••••", /hidden/], ["sb_publishable_ab", /publishable/], ["AGE-SECRET-KEY-PQ-1AB", /new age key pair/],
+    ] as const) {
+      const problem = storageKeyProblem(key) ?? "";
+      assert.match(problem, reason);
+      assert.ok(!problem.includes(key));
+    }
+    assert.equal(storageKeyProblem("sb_secret_aB3_x-9"), undefined);
+  });
   it("refuses a public bucket", () =>
     withFetch(() => Response.json({ public: true }), () => assert.rejects(storage.prepare(), /not private/)));
   it("creates the bucket when there is none", () =>
